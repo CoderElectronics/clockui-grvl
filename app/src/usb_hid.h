@@ -12,6 +12,9 @@ int usb_hid_init(void);
 void usb_hid_mouse_state(int32_t *x, int32_t *y, bool *pressed);
 bool usb_hid_keyboard_pop_event(uint16_t *code, bool *pressed);
 
+/* Returns the mouse wheel clicks since the last call, positive when scrolled up */
+int32_t usb_hid_scroll_take(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <customView id="music" backgroundColor="#FF0A0A0A">
+        <image id="bg" contentId="bg_face" x="0" y="0" />
+        <image id="art_morning" contentId="art_morning" x="240" y="36" />
+        <image id="art_focus" contentId="art_focus" x="240" y="36" visible="false" />
+        <image id="art_jazz" contentId="art_jazz" x="240" y="36" visible="false" />
+        <image id="art_chill" contentId="art_chill" x="240" y="36" visible="false" />
+        <label id="music_title" x="60" y="298" width="600" height="36" text="" font="inter-medium-28" textColor="#FFF2F2F3" alignment="Center" />
+        <label id="music_artist" x="60" y="340" width="600" height="26" text="" font="inter-regular-18" textColor="#FF8E8E93" alignment="Center" />
+        <button id="chip_0" x="62" y="388" width="140" height="36" text="Morning" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_1" x="214" y="388" width="140" height="36" text="Focus" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_2" x="366" y="388" width="140" height="36" text="Jazz" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_3" x="518" y="388" width="140" height="36" text="Chill" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <roundProgressBar id="music_progress" x="60" y="441" width="600" height="7" backgroundColor="#FF2C2C30" progressBarColor="#FFFF8F3F" />
+        <label id="music_elapsed" x="60" y="454" width="100" height="20" text="0:00" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+        <label id="music_length" x="560" y="454" width="100" height="20" text="0:00" font="inter-regular-14" textColor="#FF8E8E93" alignment="Right" />
+        <image id="music_prev_icon" contentId="ic_prev" x="200" y="512" />
+        <division id="music_play_disc" x="322" y="490" width="76" height="76" backgroundColor="#FFF2F2F3" borderType="box" borderArcRadius="38" />
+        <image id="music_play_icon" contentId="ic_play" x="341" y="509" />
+        <image id="music_pause_icon" contentId="ic_pause" x="340" y="508" visible="false" />
+        <image id="music_next_icon" contentId="ic_next" x="484" y="512" />
+        <button id="music_prev" x="190" y="502" width="56" height="56" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PrevClicked" />
+        <button id="music_play" x="322" y="490" width="76" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PlayPauseClicked" />
+        <button id="music_next" x="474" y="502" width="56" height="56" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NextClicked" />
+        <image id="music_volume_icon" contentId="ic_volume" x="60" y="598" />
+        <roundSlider id="music_volume" x="104" y="602" width="468" height="16" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
+        <label id="music_volume_value" x="584" y="598" width="76" height="24" text="40%" font="inter-regular-16" textColor="#FF8E8E93" alignment="Right" />
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>

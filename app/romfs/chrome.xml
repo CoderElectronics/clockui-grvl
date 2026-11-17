@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <division id="tabbar" x="0" y="656" width="720" height="64" backgroundColor="#FF111113">
+        <separator x="0" y="0" width="720" foregroundColor="#FF222226" />
+        <division id="tab_pill_0" x="10" y="4" width="124" height="56" backgroundColor="#FF202024" borderType="box" borderArcRadius="18" visible="false" />
+        <image id="tab_icon_0" contentId="ic_digital" x="56" y="6" />
+        <image id="tab_icon_on_0" contentId="ic_digital_on" x="56" y="6" visible="false" />
+        <label id="tab_label_0" x="0" y="40" width="144" height="18" text="Clock" font="inter-medium-14" textColor="#FF8E8E93" alignment="Center" />
+        <button id="tab_0" x="0" y="0" width="144" height="64" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="TabClicked" />
+        <division id="tab_pill_1" x="154" y="4" width="124" height="56" backgroundColor="#FF202024" borderType="box" borderArcRadius="18" visible="false" />
+        <image id="tab_icon_1" contentId="ic_analog" x="200" y="6" />
+        <image id="tab_icon_on_1" contentId="ic_analog_on" x="200" y="6" visible="false" />
+        <label id="tab_label_1" x="144" y="40" width="144" height="18" text="Analog" font="inter-medium-14" textColor="#FF8E8E93" alignment="Center" />
+        <button id="tab_1" x="144" y="0" width="144" height="64" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="TabClicked" />
+        <division id="tab_pill_2" x="298" y="4" width="124" height="56" backgroundColor="#FF202024" borderType="box" borderArcRadius="18" visible="false" />
+        <image id="tab_icon_2" contentId="ic_alarm" x="344" y="6" />
+        <image id="tab_icon_on_2" contentId="ic_alarm_on" x="344" y="6" visible="false" />
+        <label id="tab_label_2" x="288" y="40" width="144" height="18" text="Alarms" font="inter-medium-14" textColor="#FF8E8E93" alignment="Center" />
+        <button id="tab_2" x="288" y="0" width="144" height="64" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="TabClicked" />
+        <division id="tab_pill_3" x="442" y="4" width="124" height="56" backgroundColor="#FF202024" borderType="box" borderArcRadius="18" visible="false" />
+        <image id="tab_icon_3" contentId="ic_music" x="488" y="6" />
+        <image id="tab_icon_on_3" contentId="ic_music_on" x="488" y="6" visible="false" />
+        <label id="tab_label_3" x="432" y="40" width="144" height="18" text="Music" font="inter-medium-14" textColor="#FF8E8E93" alignment="Center" />
+        <button id="tab_3" x="432" y="0" width="144" height="64" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="TabClicked" />
+        <division id="tab_pill_4" x="586" y="4" width="124" height="56" backgroundColor="#FF202024" borderType="box" borderArcRadius="18" visible="false" />
+        <image id="tab_icon_4" contentId="ic_settings" x="632" y="6" />
+        <image id="tab_icon_on_4" contentId="ic_settings_on" x="632" y="6" visible="false" />
+        <label id="tab_label_4" x="576" y="40" width="144" height="18" text="Settings" font="inter-medium-14" textColor="#FF8E8E93" alignment="Center" />
+        <button id="tab_4" x="576" y="0" width="144" height="64" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="TabClicked" />
+    </division>
+</doc>

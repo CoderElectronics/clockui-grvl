@@ -1,0 +1,35 @@
+/*
+ * The alarm clock UI is laid out for a 720x720 square screen.
+ */
+&ramfb0 {
+	width = <720>;
+	height = <720>;
+};
+
+/*
+ * The SD card is a virtio-blk disk backed by the generated zephyr.sdcard.img
+ * (see app/CMakeLists.txt). The board's CMake attaches it to virtio-mmio-bus.4.
+ */
+&virtio_mmio4 {
+	status = "okay";
+
+	virtio_blk: virtio-blk {
+		compatible = "virtio,blk";
+		disk-name = "SD";
+		status = "okay";
+	};
+};
+
+/*
+ * The mouse is the board's virtio tablet (virtio_input0 on virtio_mmio3). Add
+ * a virtio keyboard next to it. The matching QEMU device is added through
+ * CONFIG_QEMU_EXTRA_FLAGS in qemu_cortex_a53.conf and must use the same bus.
+ */
+&virtio_mmio5 {
+	status = "okay";
+
+	virtio_keyboard0: virtio-keyboard {
+		compatible = "virtio,input";
+		status = "okay";
+	};
+};

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <customView id="analog" backgroundColor="#FF050506">
+        <image id="dial" contentId="dial" x="0" y="0" />
+        <image id="bell_icon" contentId="ic_bell" x="312" y="228" />
+        <label id="analog_alarm" x="344" y="226" width="90" height="28" text="--:--" font="inter-medium-20" textColor="#FF8E8E93" alignment="Left" />
+        <label id="analog_date" x="260" y="414" width="200" height="28" text="" font="geistmono-regular-24" textColor="#FF8E8E93" alignment="Center" />
+        <analogHands id="hands" x="0" y="0" width="720" height="656" />
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>

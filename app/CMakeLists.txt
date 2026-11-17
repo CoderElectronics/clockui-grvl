@@ -1,4 +1,3 @@
-# Copyright (c) 2026 Antmicro <www.antmicro.com>
 # SPDX-License-Identifier: Apache-2.0
 
 cmake_minimum_required(VERSION 3.20.0)
@@ -9,7 +8,9 @@ project(grvl-zephyr-greeter-demo)
 target_sources(app PRIVATE
   src/main.cpp
   src/usb_hid.c
-  src/key_code_to_char.c
+  src/wall_clock.cpp
+  src/analog_hands.cpp
+  src/round_widgets.cpp
 )
 
 if(CONFIG_SDCARD_IMAGE)
@@ -33,4 +34,21 @@ if(CONFIG_SDCARD_IMAGE)
   add_custom_target(sdcard DEPENDS ${SDCARD_IMG_FILE})
 
   add_dependencies(app sdcard)
+
+  if(CONFIG_DISK_DRIVER_VIRTIO_BLK)
+    # On QEMU the SD card is the board's virtio-blk disk, which QEMU opens from
+    # this fixed file name. Zephyr's qemu_virtio_blk_disk target creates it as
+    # an empty image, so this copy must run after it, otherwise the empty image
+    # can end up replacing the generated one. The target has no output, so the
+    # copy also happens when the image itself is already up to date.
+    add_custom_target(sdcard_virtio_blk ALL
+      COMMAND ${CMAKE_COMMAND} -E copy ${SDCARD_IMG_FILE}
+              ${APPLICATION_BINARY_DIR}/zephyr/virtio_blk_disk.img
+      DEPENDS sdcard
+      COMMENT "Copying ${SDCARD_IMG_NAME} to the virtio-blk disk")
+    if(TARGET qemu_virtio_blk_disk)
+      add_dependencies(sdcard_virtio_blk qemu_virtio_blk_disk)
+    endif()
+    add_dependencies(app sdcard_virtio_blk)
+  endif()
 endif() # CONFIG_SDCARD_IMAGE

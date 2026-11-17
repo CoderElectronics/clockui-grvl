@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <customView id="alarms" backgroundColor="#FF0A0A0A">
+        <label id="alarms_title" x="36" y="24" width="400" height="44" text="Alarms" font="inter-medium-36" textColor="#FFF2F2F3" alignment="Left" />
+        <button id="alarm_new" x="528" y="26" width="156" height="44" text="+ New alarm" font="inter-medium-16" textColor="#FF1A0F05" activeTextColor="#FF1A0F05" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FFFF8F3F" borderColor="#FFFF8F3F" activeBackgroundColor="#FFE07A30" onClick="NewAlarmClicked" />
+        <scrollPanel id="alarms_scroll" x="0" y="96" width="720" height="560" backgroundColor="#FF0A0A0A" overscrollEnabled="false">
+            <division id="alarms_banner" x="28" y="8" width="664" height="92" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarms_banner_caption" x="24" y="16" width="300" height="18" text="NEXT ALARM" font="inter-medium-14" textColor="#FFFF8F3F" alignment="Left" />
+                <label id="alarms_next_text" x="24" y="40" width="400" height="36" text="No alarm set" font="inter-medium-28" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarms_next_detail" x="340" y="50" width="300" height="22" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Right" />
+            </division>
+            <division id="alarm_0" x="28" y="112" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarm_0_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_0_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_0_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_0_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_0" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarm_1" x="28" y="236" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarm_1_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_1_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_1_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_1_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_1" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarm_2" x="28" y="360" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarm_2_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_2_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_2_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_2_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_2" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarm_3" x="28" y="484" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarm_3_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_3_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_3_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_3_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_3" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarm_4" x="28" y="608" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="alarm_4_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_4_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_4_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_4_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_4" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarm_5" x="28" y="732" width="664" height="112" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="alarm_5_time" x="24" y="14" width="260" height="52" text="00:00" font="geistmono-medium-44" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="alarm_5_name" x="24" y="70" width="230" height="24" text="" font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+                <label id="alarm_5_day_0" x="292" y="44" width="32" height="24" text="M" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_1" x="330" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_2" x="368" y="44" width="32" height="24" text="W" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_3" x="406" y="44" width="32" height="24" text="T" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_4" x="444" y="44" width="32" height="24" text="F" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_5" x="482" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <label id="alarm_5_day_6" x="520" y="44" width="32" height="24" text="S" font="inter-medium-16" textColor="#FF5A5A5F" alignment="Center" />
+                <switchButton id="alarm_sw_5" x="580" y="38" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            </division>
+            <division id="alarms_spacer" x="0" y="754" width="1" height="2" />
+        </scrollPanel>
+        <division id="alarms_thumb" x="710" y="100" width="4" height="60" backgroundColor="#FF3A3A3E" borderType="box" borderArcRadius="2" />
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>
