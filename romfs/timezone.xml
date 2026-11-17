@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <customView id="timezone" backgroundColor="#FF0A0A0A">
+        <label id="timezone_title" x="148" y="24" width="400" height="44" text="Time zone" font="inter-medium-36" textColor="#FFF2F2F3" alignment="Left" />
+        <button id="timezone_back" x="28" y="26" width="104" height="44" text="Back" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="TimezoneBackClicked" />
+        <scrollPanel id="timezone_scroll" x="0" y="96" width="720" height="624" backgroundColor="#FF0A0A0A" overscrollEnabled="false">
+            <division id="zone_row_0" x="28" y="8" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_0_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_0_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_0_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_0" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_1" x="28" y="84" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_1_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_1_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_1_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_1" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_2" x="28" y="160" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_2_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_2_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_2_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_2" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_3" x="28" y="236" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_3_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_3_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_3_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_3" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_4" x="28" y="312" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_4_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_4_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_4_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_4" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_5" x="28" y="388" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_5_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_5_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_5_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_5" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_6" x="28" y="464" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_6_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_6_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_6_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_6" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_7" x="28" y="540" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_7_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_7_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_7_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_7" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_8" x="28" y="616" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_8_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_8_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_8_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_8" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_9" x="28" y="692" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_9_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_9_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_9_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_9" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_10" x="28" y="768" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_10_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_10_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_10_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_10" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_11" x="28" y="844" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_11_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_11_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_11_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_11" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_12" x="28" y="920" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_12_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_12_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_12_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_12" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_13" x="28" y="996" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_13_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_13_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_13_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_13" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_14" x="28" y="1072" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_14_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_14_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_14_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_14" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_15" x="28" y="1148" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_15_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_15_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_15_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_15" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_16" x="28" y="1224" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_16_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_16_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_16_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_16" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_17" x="28" y="1300" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_17_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_17_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_17_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_17" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_18" x="28" y="1376" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_18_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_18_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_18_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_18" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <division id="zone_row_19" x="28" y="1452" width="664" height="68" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <label id="zone_19_name" x="24" y="10" width="420" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="zone_19_sub" x="24" y="40" width="420" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="zone_19_state" x="440" y="22" width="200" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <button id="zone_19" x="0" y="0" width="664" height="68" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="ZoneClicked" />
+            </division>
+            <label id="zone_note" x="36" y="1536" width="648" height="22" text="Standard time: daylight saving is not applied." font="inter-regular-14" textColor="#FF5A5A5F" alignment="Left" />
+            <division id="timezone_spacer" x="0" y="1660" width="1" height="2" />
+        </scrollPanel>
+        <division id="timezone_thumb" x="710" y="100" width="4" height="60" backgroundColor="#FF3A3A3E" borderType="box" borderArcRadius="2" />
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>

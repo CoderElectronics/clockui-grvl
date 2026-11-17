@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <customView id="wifi" backgroundColor="#FF0A0A0A">
+        <label id="wifi_title" x="148" y="24" width="300" height="44" text="Wi-Fi" font="inter-medium-36" textColor="#FFF2F2F3" alignment="Left" />
+        <button id="wifi_back" x="28" y="26" width="104" height="44" text="Back" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="WifiBackClicked" />
+        <button id="wifi_scan" x="544" y="26" width="148" height="44" text="Scan again" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="WifiScanClicked" />
+        <label id="wifi_status" x="36" y="84" width="648" height="24" text="Searching for networks..." font="inter-regular-16" textColor="#FF8E8E93" alignment="Left" />
+        <roundProgressBar id="wifi_scan_bar" x="36" y="113" width="648" height="6" backgroundColor="#FF2C2C30" progressBarColor="#FFFF8F3F" />
+        <scrollPanel id="wifi_scroll" x="0" y="128" width="720" height="592" backgroundColor="#FF0A0A0A" overscrollEnabled="false">
+            <division id="net_row_0" x="28" y="8" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_0_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_0_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_0_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_0_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_0_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_0_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_0_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_0" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_1" x="28" y="94" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_1_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_1_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_1_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_1_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_1_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_1_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_1_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_1" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_2" x="28" y="180" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_2_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_2_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_2_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_2_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_2_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_2_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_2_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_2" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_3" x="28" y="266" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_3_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_3_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_3_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_3_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_3_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_3_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_3_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_3" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_4" x="28" y="352" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_4_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_4_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_4_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_4_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_4_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_4_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_4_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_4" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_5" x="28" y="438" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_5_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_5_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_5_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_5_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_5_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_5_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_5_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_5" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="net_row_6" x="28" y="524" width="664" height="76" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+                <label id="net_6_name" x="24" y="12" width="340" height="26" text="" font="inter-medium-20" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="net_6_sub" x="24" y="44" width="340" height="20" text="" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
+                <label id="net_6_state" x="350" y="26" width="168" height="24" text="" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Right" />
+                <image id="net_6_lock" contentId="ic_lock" x="538" y="28" visible="false" />
+                <image id="net_6_l1" contentId="ic_wifi_l1" x="582" y="26" visible="false" />
+                <image id="net_6_l2" contentId="ic_wifi_l2" x="582" y="26" visible="false" />
+                <image id="net_6_l3" contentId="ic_wifi_l3" x="582" y="26" visible="false" />
+                <button id="net_6" x="0" y="0" width="664" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NetworkClicked" />
+            </division>
+            <division id="wifi_spacer" x="0" y="622" width="1" height="2" />
+        </scrollPanel>
+        <division id="wifi_thumb" x="710" y="132" width="4" height="60" backgroundColor="#FF3A3A3E" borderType="box" borderArcRadius="2" />
+        <division id="wifi_prompt" x="28" y="92" width="664" height="290" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A" visible="false">
+            <label id="wifi_prompt_title" x="24" y="16" width="400" height="30" text="Join network" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
+            <label id="wifi_prompt_ssid" x="24" y="50" width="616" height="22" text="" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
+            <textInput id="wifi_password" x="24" y="84" width="616" height="52" borderType="box" borderArcRadius="26" backgroundColor="#FF0F0F11" borderColor="#FF34343A" textColor="#FFF2F2F3" activeTextColor="#FFF2F2F3" font="inter-regular-20" padding="22" basicText="Password" type="password" cursor="true" cursorBlink="false" cursorColor="#FFFF8F3F" />
+            <label id="wifi_show_label" x="24" y="154" width="400" height="24" text="Show password" font="inter-regular-18" textColor="#FFF2F2F3" alignment="Left" />
+            <switchButton id="sw_wifi_show" x="580" y="148" width="60" height="36" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="28" stateIndicatorHeight="28" stateIndicatorArcRadius="14" borderArcRadius="18" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+            <label id="wifi_error" x="24" y="196" width="616" height="22" text="" font="inter-medium-16" textColor="#FFFF5A59" alignment="Left" />
+            <button id="wifi_cancel" x="24" y="232" width="300" height="44" text="Cancel" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="WifiCancelClicked" />
+            <button id="wifi_join" x="340" y="232" width="300" height="44" text="Join" font="inter-medium-16" textColor="#FF1A0F05" activeTextColor="#FF1A0F05" alignment="Center" borderType="box" borderArcRadius="22" backgroundColor="#FFFF8F3F" borderColor="#FFFF8F3F" activeBackgroundColor="#FFE07A30" onClick="WifiJoinClicked" />
+        </division>
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>

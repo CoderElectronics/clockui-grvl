@@ -1,0 +1,184 @@
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <string>
+
+#include <SDL2/SDL.h>
+
+#include <grvl/JSEngine.h>
+#include <grvl/Manager.h>
+#include <grvl/component/Label.h>
+#include <grvl/platform/LinuxDesktopApp.h>
+
+#include "analog_hands.h"
+#include "round_widgets.h"
+#include "sound.h"
+#include "wall_clock.h"
+
+namespace fs = std::filesystem;
+
+static constexpr int WINDOW_SIZE = 720;
+static constexpr Uint32 FRAME_MS = 16;
+// How often callbacks.js gets to update the clock, the music player and so on
+static constexpr Uint32 CLOCK_TICK_MS = 100;
+
+// grvl's SDL backend turns the mouse, key and text events into UI input by itself. It does
+// not scroll on the wheel or on keys, so those are collected here and handed to FrameTick()
+// in callbacks.js, which knows what is scrolling.
+static std::atomic<int> scroll_px;
+
+static int collect_scroll(void *, SDL_Event *event)
+{
+	constexpr int step = 48;
+	constexpr int page = 360;
+	constexpr int end = 100000;
+
+	if (event->type == SDL_MOUSEWHEEL) {
+		// Wheel up moves the content down, so the view goes towards the start
+		scroll_px += -std::lround(event->wheel.preciseY * step);
+	} else if (event->type == SDL_KEYDOWN) {
+		switch (event->key.keysym.sym) {
+		case SDLK_UP:       scroll_px += -step; break;
+		case SDLK_DOWN:     scroll_px += step; break;
+		case SDLK_PAGEUP:   scroll_px += -page; break;
+		case SDLK_PAGEDOWN: scroll_px += page; break;
+		case SDLK_HOME:     scroll_px += -end; break;
+		case SDLK_END:      scroll_px += end; break;
+		case SDLK_ESCAPE:   // there is no window to close on a bare framebuffer
+			SDL_Event quit {};
+			quit.type = SDL_QUIT;
+			SDL_PushEvent(&quit);
+			break;
+		}
+	}
+	return 0;
+}
+
+// Hands the time to callbacks.js, as clk_* globals
+static void publish_clock()
+{
+	int ms;
+	const std::tm t = wall_clock_get(&ms);
+
+	grvl::JSEngine::DefineGlobalNumber("clk_year", t.tm_year + 1900);
+	grvl::JSEngine::DefineGlobalNumber("clk_month", t.tm_mon + 1);
+	grvl::JSEngine::DefineGlobalNumber("clk_mday", t.tm_mday);
+	grvl::JSEngine::DefineGlobalNumber("clk_wday", (t.tm_wday + 6) % 7); // 0 = Monday
+	grvl::JSEngine::DefineGlobalNumber("clk_hour", t.tm_hour);
+	grvl::JSEngine::DefineGlobalNumber("clk_min", t.tm_min);
+	grvl::JSEngine::DefineGlobalNumber("clk_sec", t.tm_sec);
+	grvl::JSEngine::DefineGlobalNumber("clk_ms", ms);
+}
+
+// SetUtcOffset(minutes) for JavaScript, selects the time zone
+static duk_ret_t js_set_utc_offset(duk_context *ctx)
+{
+	wall_clock_utc_offset_minutes = duk_to_int(ctx, 0);
+	return 0;
+}
+
+static void set_label(const char *id, const std::string &text)
+{
+	auto *screen = grvl::Manager::GetInstance().GetScreen("settings");
+
+	dynamic_cast<grvl::Label *>(screen->GetElement(id))->SetText(text.c_str());
+}
+
+int main(int argc, char **argv)
+{
+	const fs::path romfs = argc > 1 ? argv[1] : ROMFS_PATH;
+
+	if (!fs::is_directory(romfs)) {
+		std::fprintf(stderr, "romfs directory not found: %s\n", romfs.c_str());
+		return 1;
+	}
+
+	grvl::LinuxDesktopApp app { WINDOW_SIZE, WINDOW_SIZE };
+	app.SetTitle("ClockUI");
+	grvl::Application::Init(&app);
+
+	SDL_AddEventWatch(collect_scroll, nullptr);
+
+	auto &mgr = grvl::Manager::GetInstance();
+
+	// An image is loaded the first time the UI asks for it: "digit_0" is images/digit_0.png
+	mgr.SetLoaderCallback([&mgr, romfs](const std::string &name) {
+		const std::string path = (romfs / "images" / (name + ".png")).string();
+
+		mgr.AddImageContentToContainer(name, new grvl::ImageContent(path.c_str(), grvl::Format::ARGB8888));
+	});
+
+	// So is a font: "inter-medium-16" is fonts/inter-medium.ttf at size 16, and "normal" is the default
+	mgr.SetFontCallback([&mgr, romfs](const std::string &name) {
+		static std::map<std::string, std::shared_ptr<grvl::TrueTypeData>> files;
+
+		const std::string spec = name == "normal" ? "inter-regular-16" : name;
+		const size_t dash = spec.rfind('-');
+		const std::string family = spec.substr(0, dash);
+		const int size = dash == std::string::npos ? 0 : std::atoi(spec.c_str() + dash + 1);
+		const fs::path file = romfs / "fonts" / (family + ".ttf");
+
+		if (size <= 0 || !fs::exists(file)) {
+			return;
+		}
+		auto &data = files[family];
+		if (!data) {
+			data = std::make_shared<grvl::TrueTypeData>(file.c_str());
+		}
+		mgr.AddFontToFontContainer(name, new grvl::TrueTypeFont(data, size));
+	});
+
+	grvl::register_widget<AnalogHands>();
+	grvl::register_widget<RoundProgressBar>();
+	grvl::register_widget<RoundSlider>();
+	grvl::JSEngine::AddGlobalFunction("SetUtcOffset", js_set_utc_offset, 1);
+	sound_init(romfs / "sounds");
+	grvl::JSEngine::SetSourceCodeWorkingDirectory(romfs.string());
+
+	publish_clock();
+	mgr.BuildFromXML((romfs / "gui.xml").string().c_str());
+	mgr.InitializationFinished();
+	mgr.SetActiveScreen("digital", 0);
+
+	SDL_version sdl;
+	SDL_GetVersion(&sdl);
+	set_label("about_driver_value", SDL_GetCurrentVideoDriver());
+	set_label("about_sdl_value",
+		  std::to_string(sdl.major) + "." + std::to_string(sdl.minor) + "." + std::to_string(sdl.patch));
+
+	Uint32 next_clock_tick = SDL_GetTicks();
+
+	while (app.ShouldRun()) {
+		const Uint32 frame_start = SDL_GetTicks();
+
+		if (frame_start >= next_clock_tick) {
+			next_clock_tick += CLOCK_TICK_MS;
+			publish_clock();
+			grvl::JSEngine::MakeJavaScriptFunctionCall("ClockTick");
+		}
+		grvl::JSEngine::DefineGlobalNumber("scroll_px", scroll_px.exchange(0));
+
+		int mouse_x, mouse_y;
+		const Uint32 buttons = SDL_GetMouseState(&mouse_x, &mouse_y);
+		grvl::JSEngine::DefineGlobalNumber("mouse_x", mouse_x);
+		grvl::JSEngine::DefineGlobalNumber("mouse_y", mouse_y);
+		grvl::JSEngine::DefineGlobalNumber("mouse_down", (buttons & SDL_BUTTON_LMASK) != 0);
+		grvl::JSEngine::MakeJavaScriptFunctionCall("FrameTick");
+
+		app.Render();
+		app.Swap();
+		app.Poll();
+
+		// Keep a steady pace. When a frame takes longer, the next one starts right away
+		const Uint32 spent = SDL_GetTicks() - frame_start;
+		if (spent < FRAME_MS) {
+			SDL_Delay(FRAME_MS - spent);
+		}
+	}
+
+	sound_shutdown();
+	return 0;
+}
