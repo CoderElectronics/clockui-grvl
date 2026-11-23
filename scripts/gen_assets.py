@@ -180,6 +180,23 @@ def icon_pause(m):
     m.rect(0.57, 0.17, 0.76, 0.83, 0.05)
 
 
+def icon_chev_up(m):
+    m.line(0.16, 0.68, 0.5, 0.34, 0.11)
+    m.line(0.5, 0.34, 0.84, 0.68, 0.11)
+
+
+def icon_chev_down(m):
+    m.line(0.16, 0.34, 0.5, 0.68, 0.11)
+    m.line(0.5, 0.68, 0.84, 0.34, 0.11)
+
+
+def make_chevrons():
+    for name, fn in ("up", icon_chev_up), ("down", icon_chev_down):
+        m = Mask(32)
+        fn(m)
+        save(m.render((200, 200, 205)), f"ic_chev_{name}.png")
+
+
 def make_icons():
     tabs = [("digital", icon_digital), ("analog", icon_analog), ("alarm", icon_alarm),
             ("music", icon_music), ("settings", icon_settings)]
@@ -219,6 +236,8 @@ def make_icons():
         m = Mask(size)
         fn(m)
         save(m.render(color), f"ic_{name}.png")
+
+    make_chevrons()
 
     # Slider knob
     m = Mask(28)
@@ -290,12 +309,44 @@ def make_art():
                             (118, 160, (20, 80, 90, 90))):
             d.ellipse([(cx - 70) * s, (cy - 70) * s, (cx + 70) * s, (cy + 70) * s], fill=col)
 
-    arts = [("morning", (255, 170, 92), (235, 76, 110), morning), ("focus", (20, 40, 100), (10, 160, 170), focus),
-            ("jazz", (110, 40, 170), (240, 70, 150), jazz), ("chill", (20, 110, 100), (130, 215, 150), chill)]
+    arts = [("relax", (255, 170, 92), (235, 76, 110), morning), ("rain", (20, 40, 100), (10, 160, 170), focus),
+            ("jazz", (110, 40, 170), (240, 70, 150), jazz), ("chimes", (20, 110, 100), (130, 215, 150), chill)]
     for name, c0, c1, fn in arts:
         base = gradient(size, c0, c1).convert("RGBA")
         base.alpha_composite(overlay_layer(size, fn))
         save(rounded(base, 28), f"art_{name}.png")
+
+
+def icon_airplay(m):
+    # The screen, open at the bottom where the triangle comes through
+    m.rect(0.04, 0.05, 0.96, 0.75, 0.12)
+    m.rect(0.04 + 0.075, 0.05 + 0.075, 0.96 - 0.075, 0.75 - 0.075, 0.07, fill=0)
+    m.poly([(0.5, 0.44), (0.88, 0.92), (0.12, 0.92)], fill=0)
+    m.poly([(0.5, 0.58), (0.79, 0.96), (0.21, 0.96)])
+
+
+def make_airplay():
+    """The screen of the AirPlay mode: a white AirPlay logo on the dark background of the other pages, with a
+    soft glow in another shade. It is opaque, because grvl does not blend a translucent layer over the page."""
+    w = h = 720
+    img = Image.new("RGB", (w, h))
+    px = img.load()
+    rnd = random.Random(11)
+    base = (10, 10, 12)
+    glow = (24, 52, 88)
+    gx, gy, gr = 360, 330, 470
+    for y in range(h):
+        for x in range(w):
+            t = max(0.0, 1.0 - math.hypot(x - gx, y - gy) / gr)
+            t = t * t * (3 - 2 * t)
+            n = rnd.random() - 0.5  # dither against banding
+            px[x, y] = tuple(max(0, min(255, round(base[i] + (glow[i] - base[i]) * t + n))) for i in range(3))
+    out = img.convert("RGBA")
+
+    logo = Mask(200)
+    icon_airplay(logo)
+    out.alpha_composite(logo.render(WHITE), (360 - 100, 330 - 100))
+    save(out, "airplay_bg.png")
 
 
 # --------------------------------------------------------------------------
@@ -420,6 +471,7 @@ def make_background():
 if __name__ == "__main__":
     make_icons()
     make_art()
+    make_airplay()
     make_dial()
     make_digits()
     make_colon()

@@ -42,6 +42,8 @@ duk_ret_t js_play_sound(duk_context *ctx)
 	if (sound) {
 		ma_sound_set_volume(sound, args > 1 ? static_cast<float>(duk_to_number(ctx, 1)) / 100.0f : 1.0f);
 		ma_sound_seek_to_pcm_frame(sound, 0);
+		ma_sound_set_fade_in_milliseconds(sound, 1.0f, 1.0f, 1);
+		ma_sound_set_stop_time_in_pcm_frames(sound, ~static_cast<ma_uint64>(0));
 		ma_sound_start(sound); /* returns at once, the audio thread plays it */
 	}
 	return 0;
@@ -65,7 +67,20 @@ duk_ret_t js_fade_in_sound(duk_context *ctx)
 
 		/* The one millisecond fade from 1 to 1 cancels a fade that is still going on */
 		ma_sound_set_fade_in_milliseconds(sound, ms ? 0.0f : 1.0f, 1.0f, ms ? ms : 1);
+		ma_sound_set_stop_time_in_pcm_frames(sound, ~static_cast<ma_uint64>(0)); /* cancels a FadeOutSound */
 		ma_sound_start(sound);
+	}
+	return 0;
+}
+
+/* Brings a sound down to silence over `ms` milliseconds and stops it there, so that it can be resumed */
+duk_ret_t js_fade_out_sound(duk_context *ctx)
+{
+	if (ma_sound *sound = sound_arg(ctx)) {
+		const ma_uint64 ms = static_cast<ma_uint64>(std::max(1.0, duk_to_number(ctx, 1)));
+
+		ma_sound_set_stop_time_with_fade_in_milliseconds(sound, ma_engine_get_time_in_milliseconds(&engine) + ms,
+								 ms);
 	}
 	return 0;
 }
@@ -149,6 +164,16 @@ void sound_init(const fs::path &dir)
 			    ma_sound_init_from_file(&engine, entry.path().c_str(),
 						    effect ? MA_SOUND_FLAG_DECODE : MA_SOUND_FLAG_STREAM, nullptr, nullptr,
 						    sound.get()) == MA_SUCCESS) {
+				float length = 0.0f;
+
+				ma_sound_get_length_in_seconds(sound.get(), &length);
+				if (music && length <= 0.0f) {
+					/* An mp3 that was encoded to a pipe has a header that claims zero frames */
+					std::fprintf(stderr,
+						     "%s has no length, the UI will time it as a fake track. Rewrite its header "
+						     "with: ffmpeg -i in.mp3 -c copy -map_metadata -1 out.mp3\n",
+						     entry.path().filename().c_str());
+				}
 				sounds[entry.path().stem().string()] = std::move(sound);
 			} else {
 				delete sound.release(); /* never initialized, so it must not be uninitialized */
@@ -158,6 +183,7 @@ void sound_init(const fs::path &dir)
 
 	grvl::JSEngine::AddGlobalFunction("PlaySound", js_play_sound, DUK_VARARGS);
 	grvl::JSEngine::AddGlobalFunction("FadeInSound", js_fade_in_sound, DUK_VARARGS);
+	grvl::JSEngine::AddGlobalFunction("FadeOutSound", js_fade_out_sound, 2);
 	grvl::JSEngine::AddGlobalFunction("SetSoundVolume", js_set_sound_volume, 2);
 	grvl::JSEngine::AddGlobalFunction("SoundLength", js_sound_length, 1);
 	grvl::JSEngine::AddGlobalFunction("SoundPosition", js_sound_position, 1);

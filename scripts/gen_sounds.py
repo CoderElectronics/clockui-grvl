@@ -3,6 +3,8 @@
 
 The generated WAV files are committed, so this only has to be run when the sounds change.
 It needs nothing but Python. The file name is the name to give to PlaySound() in callbacks.js.
+The alarm tones are the tone_* files, which the TONES list of callbacks.js names. A ringing alarm plays its
+tone again and again, so each one ends in a short silence.
 """
 
 import math
@@ -39,12 +41,68 @@ def silence(seconds):
     return [0.0] * int(RATE * seconds)
 
 
+def mix(*parts):
+    """Adds the sounds, each one starting at its own time: parts are (start in seconds, samples)"""
+    length = max(int(RATE * start) + len(samples) for start, samples in parts)
+    out = [0.0] * length
+    for start, samples in parts:
+        offset = int(RATE * start)
+        for i, s in enumerate(samples):
+            out[offset + i] += s
+    return out
+
+
+def bell(freq, seconds, decay, level=0.4):
+    """A struck bell: partials that are not whole multiples of the pitch, the higher ones dying sooner"""
+    parts = [(0.0, tone(freq * ratio, seconds, decay * fade, level * gain))
+             for ratio, fade, gain in ((1.0, 1.0, 1.0), (2.76, 0.5, 0.45), (5.4, 0.25, 0.2))]
+    return mix(*parts)
+
+
+def marimba(freq, seconds=0.5, level=0.55):
+    """A wooden bar: a sine with a fourth partial that is gone in a flash"""
+    return mix((0.0, tone(freq, seconds, 0.16, level)), (0.0, tone(freq * 4, seconds, 0.03, level * 0.35)))
+
+
+def scale(samples, factor):
+    return [s * factor for s in samples]
+
+
 # A soft tick for taps
 save("click", tone(1800, 0.035, 0.008, 0.6))
 
-# Three short beeps, twice
+# Classic: three short beeps, twice
 beeps = tone(988, 0.16, 0.5, 0.7, 0.3) + silence(0.09)
-alarm = []
+classic = []
 for _ in range(2):
-    alarm += (beeps * 3) + silence(0.35)
-save("alarm", alarm)
+    classic += (beeps * 3) + silence(0.35)
+save("tone_classic", classic)
+
+# Chime: a rising bell phrase, E5 G5 C6, twice
+E5, G5, C5, C6, E6 = 659.25, 783.99, 523.25, 1046.5, 1318.5
+phrase = mix((0.0, bell(E5, 1.8, 0.5)), (0.45, bell(G5, 1.8, 0.5)), (0.9, bell(C6, 2.4, 0.6)))
+chime = phrase + silence(0.6) + phrase + silence(0.8)
+save("tone_chime", chime)
+
+# Sunrise: a rising arpeggio that gets louder, so that it wakes up gently
+rise = []
+for level in (0.25, 0.4, 0.6, 0.8):
+    for freq in (C5, E5, G5, C6, E6):
+        rise += tone(freq, 0.32, 0.3, level, 0.25)
+    rise += silence(0.5)
+save("tone_sunrise", rise)
+
+# Pulse: quick double pulses in a low and a high pitch, like a radar
+pulse = []
+for _ in range(4):
+    for freq in (660, 880):
+        pulse += tone(freq, 0.11, 0.2, 0.7, 0.5) + silence(0.07)
+    pulse += silence(0.45)
+save("tone_pulse", pulse)
+
+# Marimba: a falling and a rising run of wooden notes
+fall = [marimba(f) for f in (G5, E5, C5)]
+up = [marimba(f) for f in (C5, E5, G5)]
+runs = mix(*[(i * 0.2, scale(n, 0.9)) for i, n in enumerate(fall)]) + silence(0.5)
+runs += mix(*[(i * 0.2, scale(n, 0.9)) for i, n in enumerate(up)]) + silence(0.9)
+save("tone_marimba", runs + runs)

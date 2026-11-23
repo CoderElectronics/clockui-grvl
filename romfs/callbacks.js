@@ -32,22 +32,35 @@ var settings = {
         zone: 8          // index in ZONES, UTC
 };
 
-// days: Monday to Sunday. An alarm with no days rings once, at the next occurrence of its time
+// The sound of each tone is the file with its name in sounds/, made by scripts/gen_sounds.py
+var TONES = [
+        { name: "Classic", file: "tone_classic" },
+        { name: "Chime", file: "tone_chime" },
+        { name: "Sunrise", file: "tone_sunrise" },
+        { name: "Pulse", file: "tone_pulse" },
+        { name: "Marimba", file: "tone_marimba" }
+];
+
+// days: Monday to Sunday. An alarm with no days rings once, at the next occurrence of its time.
+// tone: index in TONES. There are as many cards in alarms.xml as MAX_ALARMS.
+var MAX_ALARMS = 8;
+var NAME_LENGTH = 20;
+var SNOOZE_MINUTES = 9;
+var RING_MAX_TICKS = 3000; // an alarm that is not answered stops after 5 minutes
 var ALARMS = [
-        { h: 6, m: 45, name: "Weekday wake-up", days: [1, 1, 1, 1, 1, 0, 0], on: true },
-        { h: 8, m: 30, name: "Weekend lie-in", days: [0, 0, 0, 0, 0, 1, 1], on: true },
-        { h: 7, m: 15, name: "Gym", days: [0, 1, 0, 1, 0, 0, 0], on: false },
-        { h: 13, m: 0, name: "Power nap", days: [0, 0, 0, 0, 0, 0, 0], on: false },
-        { h: 22, m: 30, name: "Wind down", days: [1, 1, 1, 1, 1, 1, 1], on: true },
-        { h: 9, m: 30, name: "New alarm", days: [0, 0, 0, 0, 0, 0, 0], on: true, hidden: true }
+        { h: 6, m: 45, name: "Weekday wake-up", days: [1, 1, 1, 1, 1, 0, 0], on: true, tone: 0 },
+        { h: 8, m: 30, name: "Weekend lie-in", days: [0, 0, 0, 0, 0, 1, 1], on: true, tone: 2 },
+        { h: 7, m: 15, name: "Gym", days: [0, 1, 0, 1, 0, 0, 0], on: false, tone: 3 },
+        { h: 13, m: 0, name: "Power nap", days: [0, 0, 0, 0, 0, 0, 0], on: false, tone: 1 },
+        { h: 22, m: 30, name: "Wind down", days: [1, 1, 1, 1, 1, 1, 1], on: true, tone: 4 }
 ];
 
 // The music of each playlist is the file with its lowercase name in sounds/, see StartMusic()
 var PLAYLISTS = [
-        { name: "Morning", art: "morning", desc: "Gentle tunes to start the day" },
-        { name: "Focus", art: "focus", desc: "Steady beats for deep work" },
-        { name: "Jazz", art: "jazz", desc: "Smooth and warm, late evening" },
-        { name: "Chill", art: "chill", desc: "Easy listening to unwind" }
+  { name: "Relax", art: "relax", desc: "Gentle tunes to start the day" },
+  { name: "Jazz", art: "jazz", desc: "Smooth and warm, late evening" },
+  { name: "Rain", art: "rain", desc: "Rain on a winder with a slight hint of thunder" },
+  { name: "Chimes", art: "chimes", desc: "Peaceful windchimes in the distance" }
 ];
 
 // file: the sound that is playing or paused, see StartMusic(). finished: the music is at its end, and
@@ -55,9 +68,17 @@ var PLAYLISTS = [
 // is as long as FAKE_MUSIC_LENGTH seconds.
 var music = { playlist: 0, elapsed: 0, playing: false, file: null, finished: false };
 var FAKE_MUSIC_LENGTH = 180;
+// AirPlay mode covers the music page with its own screen and ignores the controls, see AirPlayClicked()
+var airplay = false;
+
+// A ringing alarm is shown on the "alarm_ring" screen until it is stopped or snoozed, see StartRinging().
+// snooze: the alarm that rings again, or null. last_alarm_minute: the minute RingAlarms() looked at last.
+var ring = { active: false, alarm: null, until: 0, return_screen: "alarms" };
+var snooze = null;
+var last_alarm_minute = -1;
 var upd = { state: "idle", ticks: 0, version: "1.4.2", available: "1.5.0" };
 
-// "digital", "analog", "alarms", "music" or "settings"
+// "digital", "analog", "alarms", "alarm_edit", "alarm_ring", "music", "settings", "wifi" or "timezone"
 var screen = "digital";
 var started = false;
 var tick = 0;
@@ -72,7 +93,7 @@ var SCROLL_VIEWS = {
 };
 // The bar floats over the bottom of the screen, so the scrolling bodies end with room to scroll the last row clear of it
 var BAR_CLEARANCE = 80;
-var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 1948 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
+var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 2040 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
 var thumb_state = "";
 
 function pad2(n) {
@@ -123,14 +144,24 @@ function duration_text(minutes) {
         return Math.floor(hours / 24) + " d " + (hours % 24) + " h";
 }
 
-// The enabled alarm that rings first, with the number of minutes until then
+function is_once(alarm) {
+        return alarm.days.join("").indexOf("1") < 0;
+}
+
+// The enabled alarm that rings first, with the number of minutes until then. A snoozed alarm counts too.
 function next_alarm() {
         var now = clk_hour * 60 + clk_min;
         var best = null;
 
+        if (snooze) {
+                var wait = (snooze.h * 60 + snooze.m - now + 1440) % 1440;
+                if (wait > 0) {
+                        best = { alarm: snooze, minutes: wait };
+                }
+        }
         for (var i = 0; i < ALARMS.length; i++) {
                 var alarm = ALARMS[i];
-                if (alarm.hidden || !alarm.on) {
+                if (!alarm.on) {
                         continue;
                 }
                 var once = alarm.days.join("").indexOf("1") < 0;
@@ -164,10 +195,17 @@ function ShowTab(name) {
 }
 
 function ShowScreen(name) {
+        // grvl checks that every widget of a screen is inside it when the screen opens, and the bar of the screen
+        // that is left may be part of the way down when it is, which is outside. Put it back where it is valid.
+        var left_bar = GetElementById("tabbar");
+        if (left_bar) {
+                left_bar.y = BAR_SHOWN_Y;
+        }
+
         screen = name;
         thumb_state = "";
         SetActiveScreen(name, 0);
-        ShowTab(name === "wifi" || name === "timezone" ? "settings" : name);
+        ShowTab(name === "wifi" || name === "timezone" ? "settings" : (name === "alarm_edit" || name === "alarm_ring" ? "alarms" : name));
 
         if (name === "digital") {
                 UpdateDigital();
@@ -177,9 +215,14 @@ function ShowScreen(name) {
                 LayoutAlarms();
                 ApplyAlarms();
                 UpdateAlarmBanner();
+        } else if (name === "alarm_edit") {
+                ApplyEditor();
+        } else if (name === "alarm_ring") {
+                UpdateRing();
         } else if (name === "music") {
                 SetSliderValue("music_volume", settings.volume);
                 SetText("music_volume_value", settings.volume + "%");
+                ApplyAirplay();
                 ApplyMusic();
         } else if (name === "settings") {
                 ApplySettings();
@@ -190,7 +233,7 @@ function ShowScreen(name) {
         } else if (name === "timezone") {
                 ApplyZones();
         }
-        ApplyBar(); // every screen has a tab bar of its own
+        ApplyBar(); // most screens have a tab bar of their own
         ScheduleRedraw();
 }
 
@@ -262,13 +305,10 @@ function UpdateAnalog() {
 
 // Shows as many alarm cards as there are alarms, and sizes the scrolling area to fit
 function LayoutAlarms() {
-        var visible = 0;
-        for (var i = 0; i < ALARMS.length; i++) {
-                if (!ALARMS[i].hidden) {
-                        visible++;
-                }
-        }
-        var bottom = 112 + (visible - 1) * 124 + 112;
+        var bottom = 112 + Math.max(ALARMS.length - 1, 0) * 124 + 112;
+
+        SetVisible("alarms_empty", ALARMS.length === 0);
+        SetVisible("alarm_new", ALARMS.length < MAX_ALARMS);
 
         var spacer = GetElementById("alarms_spacer");
         if (spacer) {
@@ -282,9 +322,15 @@ function LayoutAlarms() {
 }
 
 function ApplyAlarms() {
-        for (var i = 0; i < ALARMS.length; i++) {
+        for (var i = 0; i < MAX_ALARMS; i++) {
+                var shown = i < ALARMS.length;
+
+                SetVisible("alarm_" + i, shown);
+                if (!shown) {
+                        continue;
+                }
                 var alarm = ALARMS[i];
-                var once = alarm.days.join("").indexOf("1") < 0;
+                var once = is_once(alarm);
 
                 SetText("alarm_" + i + "_time", clock_text(alarm.h, alarm.m, true));
                 SetTextColor("alarm_" + i + "_time", alarm.on ? TXT : TXT2);
@@ -311,19 +357,336 @@ function UpdateAlarmBanner() {
 }
 
 function NewAlarmClicked() {
-        ALARMS[ALARMS.length - 1].hidden = false;
-        SetVisible("alarm_" + (ALARMS.length - 1), true);
-        SetVisible("alarm_new", false);
+        Click();
+        OpenAlarmEditor(-1);
+}
 
-        LayoutAlarms();
-        ApplyAlarms();
-        UpdateAlarmBanner();
+// A tap on an alarm card, except for its switch, opens the alarm in the editor
+function AlarmClicked(caller) {
+        Click();
+        OpenAlarmEditor(parseInt(caller.name.substring(11), 10));
+}
 
-        var panel = GetElementById("alarms_scroll");
-        if (panel) {
-                panel.scroll = 100000;
+/* ------------------------------------------------------------------ alarm editor */
+
+var DAYS_LONG = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+var ON_ACCENT_TEXT = 0xFF1A0F05;
+var DANGER = 0xFFFF5A59;
+
+// The arrows of the time. x, y, w and h are where they are on the screen, see alarm_edit.xml. Holding one repeats it.
+var STEP_BUTTONS = {
+        ae_hour_up: { x: 180, y: 156, w: 100, h: 44, field: "h", dir: 1 },
+        ae_hour_down: { x: 180, y: 256, w: 100, h: 44, field: "h", dir: -1 },
+        ae_min_up: { x: 440, y: 156, w: 100, h: 44, field: "m", dir: 1 },
+        ae_min_down: { x: 440, y: 256, w: 100, h: 44, field: "m", dir: -1 }
+};
+var HOLD_TICKS = 5;
+
+// index: the alarm that is edited, -1 for a new one. hold: for how many ticks an arrow is held down.
+// repeated: the hold has stepped, so the click that ends it is not another step.
+var edit = { index: -1, h: 7, m: 0, name: "", days: [0, 0, 0, 0, 0, 0, 0], tone: 0, confirm: false, hold: 0, hold_key: "", repeated: false };
+
+// "Once", "Every day", "Weekdays", "Weekends" or "Mon, Wed"
+function days_text(days) {
+        var code = days.join("");
+        var names = [];
+
+        if (code === "0000000") {
+                return "Once";
+        } else if (code === "1111111") {
+                return "Every day";
+        } else if (code === "1111100") {
+                return "Weekdays";
+        } else if (code === "0000011") {
+                return "Weekends";
         }
+        for (var d = 0; d < 7; d++) {
+                if (days[d]) {
+                        names.push(DAYS_LONG[d]);
+                }
+        }
+        return names.join(", ");
+}
+
+function OpenAlarmEditor(index) {
+        edit.index = index;
+        edit.confirm = false;
+        edit.hold = 0;
+        edit.repeated = false;
+        if (index >= 0) {
+                var alarm = ALARMS[index];
+
+                edit.h = alarm.h;
+                edit.m = alarm.m;
+                edit.name = alarm.name;
+                edit.days = alarm.days.slice();
+                edit.tone = alarm.tone;
+        } else {
+                edit.h = 7;
+                edit.m = 0;
+                edit.name = "";
+                edit.days = [0, 0, 0, 0, 0, 0, 0];
+                edit.tone = 0;
+        }
+
+        ShowScreen("alarm_edit");
+        var field = GetElementById("ae_name");
+        if (field) {
+                field.text = edit.name;
+        }
+}
+
+function ApplyEditor() {
+        var hour = edit.h;
+
+        if (!settings.hour24) {
+                hour = hour % 12 === 0 ? 12 : hour % 12;
+        }
+        SetText("ae_title", edit.index < 0 ? "New alarm" : "Edit alarm");
+        SetText("ae_hour", pad2(hour));
+        SetText("ae_minute", pad2(edit.m));
+        SetVisible("ae_ampm", !settings.hour24);
+        SetText("ae_ampm", edit.h < 12 ? "AM" : "PM");
+
+        SetText("ae_repeat_summary", days_text(edit.days));
+        for (var d = 0; d < 7; d++) {
+                var day = GetElementById("ae_day_" + d);
+                if (day) {
+                        day.backgroundColor = edit.days[d] ? ACCENT : CHIP_OFF_BG;
+                        day.textColor = edit.days[d] ? ON_ACCENT_TEXT : TXT;
+                }
+        }
+        for (var t = 0; t < TONES.length; t++) {
+                var chip = GetElementById("ae_tone_" + t);
+                if (chip) {
+                        chip.backgroundColor = t === edit.tone ? CHIP_ON_BG : CHIP_OFF_BG;
+                        chip.textColor = t === edit.tone ? CHIP_ON_TEXT : TXT;
+                }
+        }
+
+        SetVisible("ae_delete", edit.index >= 0);
+        SetText("ae_delete", edit.confirm ? "Tap again to delete" : "Delete alarm");
+        var remove = GetElementById("ae_delete");
+        if (remove) {
+                remove.backgroundColor = edit.confirm ? DANGER : CHIP_OFF_BG;
+                remove.textColor = edit.confirm ? ON_ACCENT_TEXT : DANGER;
+        }
+}
+
+function StepEditor(field, dir) {
+        if (field === "m") {
+                edit.m = (edit.m + dir + 60) % 60;
+        } else if (settings.hour24) {
+                edit.h = (edit.h + dir + 24) % 24;
+        } else {
+                // The hour goes round within AM or PM, which AM/PM changes
+                var base = edit.h >= 12 ? 12 : 0;
+
+                edit.h = base + ((edit.h % 12) + dir + 12) % 12;
+        }
+        ApplyEditor();
         ScheduleRedraw();
+}
+
+function EditStepClicked(caller) {
+        var step = STEP_BUTTONS[caller.name];
+
+        if (edit.repeated) {
+                edit.repeated = false;
+                return;
+        }
+        Click();
+        StepEditor(step.field, step.dir);
+}
+
+function EditAmPmClicked() {
+        Click();
+        edit.h = (edit.h + 12) % 24;
+        ApplyEditor();
+        ScheduleRedraw();
+}
+
+// Called every 100 ms: an arrow that is held down steps on every tick, after a short wait
+function EditorTick() {
+        var key = "";
+
+        if (screen === "alarm_edit" && mouse_down) {
+                for (var name in STEP_BUTTONS) {
+                        var b = STEP_BUTTONS[name];
+
+                        if (mouse_x >= b.x && mouse_x < b.x + b.w && mouse_y >= b.y && mouse_y < b.y + b.h) {
+                                key = name;
+                        }
+                }
+        }
+        if (key === "") {
+                edit.hold = 0;
+                edit.hold_key = "";
+                if (!mouse_down) {
+                        edit.repeated = false;
+                }
+                return;
+        }
+        if (key !== edit.hold_key) {
+                edit.hold_key = key;
+                edit.hold = 0;
+        }
+        if (++edit.hold >= HOLD_TICKS) {
+                edit.repeated = true;
+                StepEditor(STEP_BUTTONS[key].field, STEP_BUTTONS[key].dir);
+        }
+}
+
+function EditDayClicked(caller) {
+        var day = parseInt(caller.name.substring(7), 10);
+
+        Click();
+        edit.days[day] = edit.days[day] ? 0 : 1;
+        ApplyEditor();
+        ScheduleRedraw();
+}
+
+function StopTonePreview() {
+        for (var i = 0; i < TONES.length; i++) {
+                StopSound(TONES[i].file);
+        }
+}
+
+// Choosing a tone plays it
+function EditToneClicked(caller) {
+        edit.tone = parseInt(caller.name.substring(8), 10);
+        StopTonePreview();
+        PlaySound(TONES[edit.tone].file, settings.alarm_volume);
+        ApplyEditor();
+        ScheduleRedraw();
+}
+
+function EditCancelClicked() {
+        Click();
+        StopTonePreview();
+        ClosePopup(); // the keyboard
+        ShowScreen("alarms");
+}
+
+function EditSaveClicked() {
+        var field = GetElementById("ae_name");
+        var name = field ? field.text : edit.name;
+
+        Click();
+        StopTonePreview();
+        ClosePopup();
+
+        name = name.replace(/^\s+|\s+$/g, "").substring(0, NAME_LENGTH);
+        if (name === "") {
+                name = "Alarm";
+        }
+        var alarm = { h: edit.h, m: edit.m, name: name, days: edit.days.slice(), on: true, tone: edit.tone };
+
+        if (edit.index >= 0) {
+                ALARMS[edit.index] = alarm;
+        } else if (ALARMS.length < MAX_ALARMS) {
+                ALARMS.push(alarm);
+        }
+        MarkConfigDirty();
+        ShowScreen("alarms");
+
+        if (edit.index < 0) {
+                var panel = GetElementById("alarms_scroll");
+                if (panel) {
+                        panel.scroll = 100000; // to the new alarm
+                }
+        }
+}
+
+// The first tap asks, the second one removes the alarm
+function EditDeleteClicked() {
+        Click();
+        if (edit.index < 0) {
+                return;
+        }
+        if (!edit.confirm) {
+                edit.confirm = true;
+                ApplyEditor();
+                ScheduleRedraw();
+                return;
+        }
+        ALARMS.splice(edit.index, 1);
+        MarkConfigDirty();
+        StopTonePreview();
+        ClosePopup();
+        ShowScreen("alarms");
+}
+
+/* ------------------------------------------------------------------ ringing alarm */
+
+function StartRinging(alarm) {
+        if (ring.active) {
+                return;
+        }
+        ring.active = true;
+        ring.alarm = alarm;
+        ring.until = tick + RING_MAX_TICKS;
+        ring.return_screen = screen === "alarm_edit" || screen === "alarm_ring" ? "alarms" : screen;
+
+        // Whatever is in the way of the alarm goes: the keyboard, the preview of a tone and the music
+        if (wifi.prompt_open) {
+                ClosePrompt();
+        } else {
+                ClosePopup();
+        }
+        StopTonePreview();
+        if (music.playing) {
+                music.playing = false;
+                if (music.file) {
+                        FadeOutSound(music.file, 800);
+                }
+        }
+
+        PlaySound(TONES[alarm.tone].file, settings.alarm_volume);
+        ShowScreen("alarm_ring");
+}
+
+// The alarm goes on ringing until it is stopped, so the tone is played again whenever it is over
+function RingTick() {
+        if (!ring.active) {
+                return;
+        }
+        if (tick >= ring.until) {
+                StopRinging(false);
+        } else if (SoundAtEnd(TONES[ring.alarm.tone].file)) {
+                PlaySound(TONES[ring.alarm.tone].file, settings.alarm_volume);
+        }
+        if (screen === "alarm_ring") {
+                UpdateRing();
+        }
+}
+
+function UpdateRing() {
+        SetText("ring_time", clock_text(clk_hour, clk_min, true));
+        SetText("ring_name", ring.alarm ? ring.alarm.name : "");
+        SetText("ring_snooze", "Snooze " + SNOOZE_MINUTES + " min");
+}
+
+function StopRinging(snoozed) {
+        if (!ring.active) {
+                return;
+        }
+        StopSound(TONES[ring.alarm.tone].file);
+        ring.active = false;
+        if (snoozed) {
+                var at = (clk_hour * 60 + clk_min + SNOOZE_MINUTES) % 1440;
+
+                snooze = { h: Math.floor(at / 60), m: at % 60, name: ring.alarm.name, days: [0, 0, 0, 0, 0, 0, 0], tone: ring.alarm.tone };
+        }
+        ShowScreen(ring.return_screen);
+}
+
+function RingStopClicked() {
+        StopRinging(false);
+}
+
+function RingSnoozeClicked() {
+        StopRinging(true);
 }
 
 /* ------------------------------------------------------------------ music */
@@ -357,10 +720,31 @@ function UpdateMusicProgress() {
         SetText("music_elapsed", time_text(Math.floor(position)));
         SetText("music_length", time_text(Math.round(length)));
 
+        // The bar is left alone while a finger is dragging it
         var bar = GetElementById("music_progress");
-        if (bar) {
-                bar.progressValue = position / length * 100;
+        if (bar && !(mouse_down && mouse_y > 448 && mouse_y < 500)) {
+                bar.value = position / length * 100;
         }
+}
+
+// Called when the progress bar is moved. Setting the bar from the position calls this as well, which is
+// skipped because it asks for the place that the music is at already.
+function SeekChanged(caller) {
+        var length = MusicLength();
+
+        if (airplay) {
+                UpdateMusicProgress();
+                return;
+        }
+        var target = Math.min(Math.max(caller.value, 0), 100) / 100 * length;
+        if (Math.abs(target - MusicPosition()) < 0.5) {
+                return;
+        }
+        target = Math.min(target, Math.max(length - 0.5, 0));
+        MusicSeek(target);
+        music.finished = false;
+        SetText("music_elapsed", time_text(Math.floor(target)));
+        ScheduleRedraw();
 }
 
 function MusicSecond() {
@@ -381,8 +765,8 @@ function MusicSecond() {
 }
 
 /*
- * The music of a playlist is the file with its name in sounds/: morning.mp3 for Morning, then
- * focus.mp3, jazz.mp3 and chill.mp3. The length of the file and the position in it drive the progress
+ * The music of a playlist is the file with its name in sounds/: relax.mp3 for Relax, then
+ * jazz.mp3, rain.mp3 and chimes.mp3. The length of the file and the position in it drive the progress
  * bar. A playlist without a file is timed by its first track instead, and is silent.
  */
 var MUSIC_FADE_MS = 2500;
@@ -438,7 +822,45 @@ function FinishMusic() {
         ScheduleRedraw();
 }
 
+var AIRPLAY_FADE_MS = 1200;
+
+function ApplyAirplay() {
+        var button = GetElementById("airplay_button");
+
+        if (button) {
+                button.backgroundColor = airplay ? ACCENT : 0xFF000000;
+                button.textColor = airplay ? 0xFF1A0F05 : TXT;
+                button.activeTextColor = airplay ? 0xFF1A0F05 : TXT2;
+                button.borderColor = airplay ? ACCENT : 0xFF26262A;
+        }
+        SetVisible("airplay_screen", airplay);
+        SetVisible("airplay_hint", airplay);
+}
+
+// AirPlay takes the speakers: the music fades out and stops, and the AirPlay screen covers the page
+function AirPlayClicked() {
+        Click();
+        airplay = !airplay;
+        if (airplay) {
+                if (music.playing) {
+                        music.playing = false;
+                        if (music.file) {
+                                FadeOutSound(music.file, AIRPLAY_FADE_MS);
+                        }
+                }
+                AirPlayEnable();
+        } else {
+                AirPlayDisable();
+        }
+        ApplyAirplay();
+        ApplyMusic();
+        ScheduleRedraw();
+}
+
 function PlayPauseClicked() {
+        if (airplay) {
+                return;
+        }
         Click();
         music.playing = !music.playing;
         if (music.playing) {
@@ -452,6 +874,9 @@ function PlayPauseClicked() {
 
 // Skip to the end
 function NextClicked() {
+        if (airplay) {
+                return;
+        }
         Click();
         FinishMusic();
         ApplyMusic();
@@ -459,6 +884,9 @@ function NextClicked() {
 
 // Skip to the start
 function PrevClicked() {
+        if (airplay) {
+                return;
+        }
         Click();
         MusicSeek(0);
         music.finished = false;
@@ -467,6 +895,9 @@ function PrevClicked() {
 }
 
 function PlaylistClicked(caller) {
+        if (airplay) {
+                return;
+        }
         Click();
         music.playlist = parseInt(caller.name.substring(5), 10);
         music.playing = true;
@@ -480,7 +911,48 @@ function PlaylistClicked(caller) {
 var SETTINGS_SLIDERS = ["brightness", "volume", "alarm_volume"];
 var SETTINGS_SWITCHES = ["wifi", "auto_brightness", "hour24", "night", "button_sounds", "auto_update"];
 
+var SHUTDOWN_CONFIRM_TICKS = 40; // 4 s
+var shutdown_confirm_until = -1;
+
+function ApplyShutdownButton() {
+        var armed = shutdown_confirm_until >= 0;
+        var button = GetElementById("shutdown_button");
+
+        SetText("shutdown_button", armed ? "Tap again to shut down" : "Shut down");
+        if (button) {
+                button.backgroundColor = armed ? DANGER : CHIP_OFF_BG;
+                button.textColor = armed ? ON_ACCENT_TEXT : DANGER;
+        }
+}
+
+// The first tap asks, and the question goes away after a few seconds. The second tap ends the program: the
+// config is saved and AirPlay is stopped first, then the shutdown command of platform.json is run, see
+// platform.h.
+function ShutdownClicked() {
+        Click();
+        if (shutdown_confirm_until < 0) {
+                shutdown_confirm_until = tick + SHUTDOWN_CONFIRM_TICKS;
+                ApplyShutdownButton();
+                ScheduleRedraw();
+                return;
+        }
+        shutdown_confirm_until = -1;
+        ShutdownDevice();
+}
+
+function ShutdownTick() {
+        if (shutdown_confirm_until >= 0 && tick >= shutdown_confirm_until) {
+                shutdown_confirm_until = -1;
+                if (screen === "settings") {
+                        ApplyShutdownButton();
+                        ScheduleRedraw();
+                }
+        }
+}
+
 function ApplySettings() {
+        shutdown_confirm_until = -1;
+        ApplyShutdownButton();
         for (var i = 0; i < SETTINGS_SLIDERS.length; i++) {
                 var key = SETTINGS_SLIDERS[i];
                 SetSliderValue(key, settings[key]);
@@ -517,6 +989,9 @@ function SwitchToggled(caller) {
 
         if (name.indexOf("alarm_sw_") === 0) {
                 var index = parseInt(name.substring(9), 10);
+                if (ALARMS[index].on !== on) {
+                        MarkConfigDirty();
+                }
                 ALARMS[index].on = on;
                 SetTextColor("alarm_" + index + "_time", on ? TXT : TXT2);
                 ApplyAlarms();
@@ -527,6 +1002,10 @@ function SwitchToggled(caller) {
                         field.type = on ? "text" : "password";
                 }
         } else if (name.indexOf("sw_") === 0) {
+                // The Wi-Fi switch is not kept
+                if (name !== "sw_wifi" && settings[name.substring(3)] !== on) {
+                        MarkConfigDirty();
+                }
                 settings[name.substring(3)] = on;
                 if (name === "sw_wifi") {
                         ApplyWifi();
@@ -542,8 +1021,18 @@ function SetSliderValue(id, value) {
 
 // Called for every slider
 function SliderChanged(caller) {
+        if (airplay && caller.name === "music_volume") {
+                SetSliderValue("music_volume", settings.volume);
+                return;
+        }
         var key = caller.name === "music_volume" ? "volume" : caller.name;
 
+        if (settings[key] !== Math.round(caller.value)) {
+                MarkConfigDirty();
+                if (key === "brightness") {
+                        SetBrightness(Math.round(caller.value));
+                }
+        }
         settings[key] = Math.round(caller.value);
         if (key === "volume" && music.file) {
                 SetSoundVolume(music.file, settings.volume);
@@ -673,6 +1162,7 @@ function TimezoneBackClicked() {
 
 function ZoneClicked(caller) {
         settings.zone = parseInt(caller.name.substring(5), 10);
+        MarkConfigDirty();
         SetUtcOffset(ZONES[settings.zone].offset);
         ApplyZones();
         ScheduleRedraw();
@@ -938,35 +1428,166 @@ function KeyboardDone() {
         }
 }
 
-/* ------------------------------------------------------------------ main loop */
+/* ------------------------------------------------------------------ config file */
 
-// Rings the alarms that are due. An alarm without days rings once and switches itself off.
-function RingAlarms() {
-        if (clk_sec !== 0) {
+/*
+ * The alarms and the settings are kept in a JSON file, see config.h. The Wi-Fi switch and the networks are
+ * not kept. A change is saved a second after the last one, so that dragging a slider does not write the file
+ * over and over, and when the program ends, see ConfigFlush(). A file that is not right is not trusted:
+ * every value is checked, and the one that is wrong keeps its default.
+ */
+var CONFIG_VERSION = 1;
+var CONFIG_SAVE_TICKS = 10;
+var CONFIG_PERCENT = ["brightness", "volume", "alarm_volume"];
+var CONFIG_FLAGS = ["auto_brightness", "hour24", "night", "button_sounds", "auto_update"];
+var config_dirty_at = -1;
+
+function MarkConfigDirty() {
+        config_dirty_at = tick;
+}
+
+function number_in(value, low, high, fallback) {
+        return typeof value === "number" && value >= low && value <= high ? Math.round(value) : fallback;
+}
+
+function flag_or(value, fallback) {
+        return typeof value === "boolean" ? value : fallback;
+}
+
+// An alarm of the file, or null when it is not one
+function alarm_from_config(item) {
+        if (!item || typeof item !== "object" || typeof item.name !== "string" || !(item.days instanceof Array) ||
+            item.days.length !== 7) {
+                return null;
+        }
+        var days = [];
+        for (var d = 0; d < 7; d++) {
+                days.push(item.days[d] ? 1 : 0);
+        }
+        return {
+                h: number_in(item.h, 0, 23, 7),
+                m: number_in(item.m, 0, 59, 0),
+                name: item.name.substring(0, NAME_LENGTH),
+                days: days,
+                on: flag_or(item.on, true),
+                tone: number_in(item.tone, 0, TONES.length - 1, 0)
+        };
+}
+
+function LoadConfigFile() {
+        var text = ReadConfigFile();
+        var data;
+
+        if (text === "") {
+                return;
+        }
+        try {
+                data = JSON.parse(text);
+        } catch (e) {
                 return;
         }
 
+        var saved = data.settings;
+        if (saved && typeof saved === "object") {
+                for (var i = 0; i < CONFIG_PERCENT.length; i++) {
+                        settings[CONFIG_PERCENT[i]] = number_in(saved[CONFIG_PERCENT[i]], 0, 100, settings[CONFIG_PERCENT[i]]);
+                }
+                for (var f = 0; f < CONFIG_FLAGS.length; f++) {
+                        settings[CONFIG_FLAGS[f]] = flag_or(saved[CONFIG_FLAGS[f]], settings[CONFIG_FLAGS[f]]);
+                }
+                settings.zone = number_in(saved.zone, 0, ZONES.length - 1, settings.zone);
+        }
+
+        // Also an empty list: all alarms were removed
+        if (data.alarms instanceof Array) {
+                var alarms = [];
+
+                for (var a = 0; a < data.alarms.length && alarms.length < MAX_ALARMS; a++) {
+                        var alarm = alarm_from_config(data.alarms[a]);
+                        if (alarm) {
+                                alarms.push(alarm);
+                        }
+                }
+                ALARMS = alarms;
+        }
+}
+
+function SaveConfigFile() {
+        var saved = {};
+
+        for (var i = 0; i < CONFIG_PERCENT.length; i++) {
+                saved[CONFIG_PERCENT[i]] = settings[CONFIG_PERCENT[i]];
+        }
+        for (var f = 0; f < CONFIG_FLAGS.length; f++) {
+                saved[CONFIG_FLAGS[f]] = settings[CONFIG_FLAGS[f]];
+        }
+        saved.zone = settings.zone;
+
+        var alarms = [];
+        for (var a = 0; a < ALARMS.length; a++) {
+                alarms.push({ h: ALARMS[a].h, m: ALARMS[a].m, name: ALARMS[a].name, days: ALARMS[a].days, on: ALARMS[a].on, tone: ALARMS[a].tone });
+        }
+        config_dirty_at = -1;
+        WriteConfigFile(JSON.stringify({ version: CONFIG_VERSION, settings: saved, alarms: alarms }));
+}
+
+function ConfigTick() {
+        if (config_dirty_at >= 0 && tick - config_dirty_at >= CONFIG_SAVE_TICKS) {
+                SaveConfigFile();
+        }
+}
+
+// Called by main.cpp when the program ends
+function ConfigFlush() {
+        if (config_dirty_at >= 0) {
+                SaveConfigFile();
+        }
+}
+
+/* ------------------------------------------------------------------ main loop */
+
+function minute_stamp() {
+        return clk_wday * 1440 + clk_hour * 60 + clk_min;
+}
+
+// Rings the alarms that are due, once in the minute they are set to. An alarm without days rings once and
+// switches itself off. Of the alarms of the same minute one rings, which is also what a snooze does.
+function RingAlarms() {
+        var rang = false;
+
+        if (minute_stamp() === last_alarm_minute) {
+                return;
+        }
+        last_alarm_minute = minute_stamp();
+
+        if (snooze && snooze.h === clk_hour && snooze.m === clk_min) {
+                var again = snooze;
+
+                snooze = null;
+                StartRinging(again);
+                rang = true;
+        }
         for (var i = 0; i < ALARMS.length; i++) {
                 var alarm = ALARMS[i];
-                var once = alarm.days.join("").indexOf("1") < 0;
+                var once = is_once(alarm);
 
-                if (alarm.hidden || !alarm.on || alarm.h !== clk_hour || alarm.m !== clk_min ||
-                    (!once && !alarm.days[clk_wday])) {
+                if (!alarm.on || alarm.h !== clk_hour || alarm.m !== clk_min || (!once && !alarm.days[clk_wday])) {
                         continue;
                 }
-                PlaySound("alarm", settings.alarm_volume);
                 if (once) {
                         alarm.on = false;
-                        if (screen === "alarms") {
-                                ApplyAlarms();
-                                UpdateAlarmBanner();
-                        }
+                        MarkConfigDirty();
+                }
+                if (!rang) {
+                        StartRinging(alarm);
+                        rang = true;
                 }
         }
 }
 
 function SecondTick() {
         RingAlarms();
+        RingTick();
         MusicSecond();
 
         if (screen === "digital") {
@@ -987,7 +1608,10 @@ function ClockTick() {
 
         if (!started) {
                 started = true;
+                LoadConfigFile();
+                SetBrightness(settings.brightness); // the display is as bright as it was left
                 SetUtcOffset(ZONES[settings.zone].offset);
+                last_alarm_minute = minute_stamp(); // an alarm of the minute the clock starts in has been missed
                 ShowScreen("digital");
         }
 
@@ -1000,6 +1624,9 @@ function ClockTick() {
         }
         UpdateTick();
         WifiTick();
+        EditorTick();
+        ConfigTick();
+        ShutdownTick();
 }
 
 /* ------------------------------------------------------------------ tab bar */
@@ -1022,6 +1649,7 @@ function ApplyBar() {
         var handle = GetElementById("bar_handle");
         var y = Math.round(nav.y);
 
+        nav.applied = y; // also on a screen without a bar, so that BarTick() does not ask for redraws
         if (!panel) {
                 return;
         }
@@ -1040,7 +1668,9 @@ function BarTick() {
 
         nav.was_down = down;
 
-        if (pressed && !wifi.prompt_open && mouse_y >= BAR_EDGE_Y && nav.y > mouse_y) {
+        // The editor and the ringing alarm have no bar, and the keyboard of the editor covers its place
+        if (pressed && !wifi.prompt_open && screen !== "alarm_edit" && screen !== "alarm_ring" &&
+            mouse_y >= BAR_EDGE_Y && nav.y > mouse_y) {
                 nav.dragging = true;
         }
 

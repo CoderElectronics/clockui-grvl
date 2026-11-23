@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <!-- Shown while an alarm rings. It has no tab bar: the alarm is stopped or snoozed first. -->
+    <customView id="alarm_ring" backgroundColor="#FF0A0A0A">
+        <image id="ring_bg" contentId="bg_face" x="0" y="0" />
+        <image id="ring_bell" contentId="ic_bell" x="348" y="190" />
+        <label id="ring_caption" x="60" y="224" width="600" height="22" text="ALARM" font="inter-medium-16" textColor="#FFFF8F3F" alignment="Center" />
+        <label id="ring_time" x="60" y="254" width="600" height="100" text="00:00" font="geistmono-medium-72" textColor="#FFF2F2F3" alignment="Center" />
+        <label id="ring_name" x="60" y="364" width="600" height="32" text="" font="inter-medium-24" textColor="#FF8E8E93" alignment="Center" />
+        <button id="ring_snooze" x="60" y="462" width="290" height="68" text="Snooze 9 min" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="34" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="RingSnoozeClicked" />
+        <button id="ring_stop" x="370" y="462" width="290" height="68" text="Stop" font="inter-medium-20" textColor="#FF1A0F05" activeTextColor="#FF1A0F05" alignment="Center" borderType="box" borderArcRadius="34" backgroundColor="#FFFF8F3F" borderColor="#FFFF8F3F" activeBackgroundColor="#FFE07A30" onClick="RingStopClicked" />
+    </customView>
+</doc>

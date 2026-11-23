@@ -106,7 +106,10 @@
                 <label id="about_display_value_label" x="20" y="235" width="300" height="24" text="Display" font="inter-medium-18" textColor="#FFF2F2F3" alignment="Left" />
                 <label id="about_display_value" x="300" y="235" width="344" height="24" text="720 x 720" font="inter-regular-18" textColor="#FF8E8E93" alignment="Right" />
             </division>
-            <division id="settings_spacer" x="0" y="2026" width="1" height="2" />
+            <division id="card_power" x="28" y="1936" width="664" height="80" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+                <button id="shutdown_button" x="20" y="16" width="624" height="48" text="Shut down" font="inter-medium-16" textColor="#FFFF5A59" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="24" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="ShutdownClicked" />
+            </division>
+            <division id="settings_spacer" x="0" y="2118" width="1" height="2" />
         </scrollPanel>
         <division id="settings_thumb" x="710" y="100" width="4" height="60" backgroundColor="#FF3A3A3E" borderType="box" borderArcRadius="2" />
         <xi:include href="chrome.xml" />

@@ -13,7 +13,11 @@
 #include <grvl/component/Label.h>
 #include <grvl/platform/LinuxDesktopApp.h>
 
+#include "airplay.h"
 #include "analog_hands.h"
+#include "config.h"
+#include "network.h"
+#include "platform.h"
 #include "round_widgets.h"
 #include "sound.h"
 #include "wall_clock.h"
@@ -89,10 +93,12 @@ static void set_label(const char *id, const std::string &text)
 
 int main(int argc, char **argv)
 {
-	const fs::path romfs = argc > 1 ? argv[1] : ROMFS_PATH;
+	const fs::path romfs = argc > 1 ? fs::path(argv[1]) : executable_dir() / "romfs";
 
 	if (!fs::is_directory(romfs)) {
-		std::fprintf(stderr, "romfs directory not found: %s\n", romfs.c_str());
+		std::fprintf(stderr, "romfs directory not found: %s\n"
+				     "It is the romfs folder next to the executable, unless one is given as an argument.\n",
+			     romfs.c_str());
 		return 1;
 	}
 
@@ -136,6 +142,10 @@ int main(int argc, char **argv)
 	grvl::register_widget<RoundSlider>();
 	grvl::JSEngine::AddGlobalFunction("SetUtcOffset", js_set_utc_offset, 1);
 	sound_init(romfs / "sounds");
+	airplay_init();
+	config_init(config_default_path());
+	platform_init(platform_default_path());
+	network_init();
 	grvl::JSEngine::SetSourceCodeWorkingDirectory(romfs.string());
 
 	publish_clock();
@@ -154,18 +164,19 @@ int main(int argc, char **argv)
 	while (app.ShouldRun()) {
 		const Uint32 frame_start = SDL_GetTicks();
 
-		if (frame_start >= next_clock_tick) {
-			next_clock_tick += CLOCK_TICK_MS;
-			publish_clock();
-			grvl::JSEngine::MakeJavaScriptFunctionCall("ClockTick");
-		}
+		// The pointer is there for ClockTick() as well as FrameTick(): the alarm editor repeats a held arrow
 		grvl::JSEngine::DefineGlobalNumber("scroll_px", scroll_px.exchange(0));
-
 		int mouse_x, mouse_y;
 		const Uint32 buttons = SDL_GetMouseState(&mouse_x, &mouse_y);
 		grvl::JSEngine::DefineGlobalNumber("mouse_x", mouse_x);
 		grvl::JSEngine::DefineGlobalNumber("mouse_y", mouse_y);
 		grvl::JSEngine::DefineGlobalNumber("mouse_down", (buttons & SDL_BUTTON_LMASK) != 0);
+
+		if (frame_start >= next_clock_tick) {
+			next_clock_tick += CLOCK_TICK_MS;
+			publish_clock();
+			grvl::JSEngine::MakeJavaScriptFunctionCall("ClockTick");
+		}
 		grvl::JSEngine::MakeJavaScriptFunctionCall("FrameTick");
 
 		app.Render();
@@ -179,6 +190,13 @@ int main(int argc, char **argv)
 		}
 	}
 
+	// A change of the last second has not been saved yet
+	grvl::JSEngine::MakeJavaScriptFunctionCall("ConfigFlush");
+
+	// The AirPlay receiver is not left running. This is queued before the shutdown command, which comes last.
+	airplay_disable();
+	network_shutdown();
+	platform_shutdown();
 	sound_shutdown();
 	return 0;
 }

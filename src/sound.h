@@ -11,6 +11,7 @@
  *   PlaySound(name, volume = 100)                          from the start
  *   FadeInSound(name, ms, volume = 100)                    from silence, or at once for 0 ms. Carries on where
  *                                                          StopSound() left it.
+ *   FadeOutSound(name, ms)                                 to silence, then stops, keeping the position
  *   SetSoundVolume(name, volume)
  *   StopSound(name)                                        keeps the position
  *   SoundLength(name), SoundPosition(name)                 in seconds

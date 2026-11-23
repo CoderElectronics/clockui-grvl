@@ -1,0 +1,15 @@
+{
+  "airplay": {
+    "start_command": "systemctl start shairport-sync",
+    "stop_command": "systemctl stop shairport-sync"
+  },
+  "brightness": {
+    "command": "brightnessctl set {brightness}%"
+  },
+  "shutdown": {
+    "command": "systemctl poweroff"
+  },
+  "networkmanager": {
+    "enabled": false
+  }
+}

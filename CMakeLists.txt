@@ -42,15 +42,32 @@ set(MINIAUDIO_NO_LIBVORBIS ON CACHE BOOL "" FORCE)
 set(MINIAUDIO_NO_LIBOPUS ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(miniaudio)
 
+# nlohmann/json, for the config file with the alarms and the settings
+FetchContent_Declare(
+  json
+  GIT_REPOSITORY https://github.com/nlohmann/json.git
+  GIT_TAG v3.11.3
+  GIT_SHALLOW TRUE)
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+set(JSON_Install OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(json)
+
 add_executable(clockui
   src/main.cpp
+  src/airplay.cpp
+  src/config.cpp
+  src/network.cpp
+  src/platform.cpp
   src/analog_hands.cpp
   src/round_widgets.cpp
   src/sound.cpp)
-target_link_libraries(clockui PRIVATE grvl miniaudio)
+target_link_libraries(clockui PRIVATE grvl miniaudio nlohmann_json::nlohmann_json)
 
-# Where the fonts, images and XML are read from at run time. This is the source
-# tree, so edits to romfs/ show up on the next start without rebuilding. Run
-# `clockui <dir>` to use another copy.
-target_compile_definitions(clockui PRIVATE
-  ROMFS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/romfs")
+# The fonts, images and XML are read from the romfs folder next to the executable.
+# In the build folder that is a link to romfs/ of the source tree, so edits show up on
+# the next start without rebuilding. To deploy, copy the executable and the romfs
+# folder (a real one, not the link) to the same place.
+add_custom_command(TARGET clockui POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E create_symlink
+          ${CMAKE_CURRENT_SOURCE_DIR}/romfs $<TARGET_FILE_DIR:clockui>/romfs
+  VERBATIM)
