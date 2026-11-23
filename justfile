@@ -4,6 +4,9 @@ build:
     cmake -S . -B {{build_dir}} -G Ninja
     cmake --build {{build_dir}}
 
+run:
+	./build/clockui
+
 clean:
     rm -rf {{build_dir}}
     rm -rf package || true
