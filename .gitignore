@@ -1,7 +1,6 @@
 build/
 package/
 package.zip
-romfs/sounds/rain.mp3
 
 # Prerequisites
 *.d
