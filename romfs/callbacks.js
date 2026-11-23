@@ -225,6 +225,7 @@ function ShowScreen(name) {
                 ApplyAirplay();
                 ApplyMusic();
         } else if (name === "settings") {
+                WifiInfo();
                 ApplySettings();
         } else if (name === "wifi") {
                 ApplyNetworks();
@@ -1008,6 +1009,13 @@ function SwitchToggled(caller) {
                 }
                 settings[name.substring(3)] = on;
                 if (name === "sw_wifi") {
+                        if (UseNetworkManager()) {
+                                NetworkSetWifi(on);
+                                wifi.waiting = true;
+                                if (!on) {
+                                        wifi.connected = -1;
+                                }
+                        }
                         ApplyWifi();
                 } else if (name === "sw_hour24") {
                         UpdateLocalTime();
@@ -1196,8 +1204,53 @@ var wifi = {
         target: -1,          // the network the prompt asks the password of
         prompt_open: false,
         notice: "",
-        notice_error: false
+        notice_error: false,
+        connect_ssid: "",    // the network that is being joined, by name: the list can change meanwhile
+        waiting: false       // a job of the NetworkManager backend runs that the page does not show
 };
+
+// With NetworkManager (platform.json, see network.h) the networks are the real ones, and this list
+// starts empty. Without it the simulated list above is used.
+var NM_MAX_NETWORKS = 7; // the rows of wifi.xml
+
+function UseNetworkManager() {
+        return NetworkAvailable();
+}
+
+if (UseNetworkManager()) {
+        NETWORKS = [];
+        wifi.connected = -1;
+}
+
+// Takes the networks of a NetworkState() result
+function LoadNetworks(state) {
+        NETWORKS = [];
+        wifi.connected = -1;
+        for (var i = 0; i < state.networks.length && i < NM_MAX_NETWORKS; i++) {
+                var net = state.networks[i];
+
+                if (net.connected && state.connected) {
+                        net.ip = state.connected.ip;
+                        wifi.connected = i;
+                }
+                NETWORKS.push(net);
+        }
+        // The connection is shown even when it is not among the rows
+        if (wifi.connected < 0 && state.connected && settings.wifi) {
+                state.connected.ip = state.connected.ip || "-";
+                NETWORKS.push(state.connected);
+                wifi.connected = NETWORKS.length - 1;
+        }
+        wifi.revealed = NETWORKS.length;
+}
+
+// Reads the connection without a new scan, for the details of the settings
+function WifiInfo() {
+        if (UseNetworkManager() && settings.wifi && !wifi.scanning && wifi.connecting < 0) {
+                NetworkRefresh(false);
+                wifi.waiting = true;
+        }
+}
 
 function ApplyNetworks() {
         for (var i = 0; i < NETWORKS.length; i++) {
@@ -1240,10 +1293,10 @@ function UpdateWifiStatus() {
 
         if (wifi.scanning) {
                 text = "Searching for networks...";
-                progress = wifi.scan_ticks / SCAN_TICKS * 100;
+                progress = UseNetworkManager() ? (wifi.scan_ticks * 4) % 100 : wifi.scan_ticks / SCAN_TICKS * 100;
         } else if (wifi.connecting >= 0) {
-                text = "Connecting to " + NETWORKS[wifi.connecting].ssid + "...";
-                progress = wifi.connect_ticks / CONNECT_TICKS * 100;
+                text = "Connecting to " + wifi.connect_ssid + "...";
+                progress = UseNetworkManager() ? (wifi.connect_ticks * 4) % 100 : wifi.connect_ticks / CONNECT_TICKS * 100;
         } else if (text === "") {
                 text = wifi.revealed + " networks found";
         }
@@ -1260,9 +1313,14 @@ function UpdateWifiStatus() {
 function StartScan() {
         wifi.scanning = true;
         wifi.scan_ticks = 0;
-        wifi.revealed = 0;
         wifi.notice = "";
         wifi.notice_error = false;
+        if (UseNetworkManager()) {
+                // The list stays until the new one is there
+                NetworkRefresh(true);
+        } else {
+                wifi.revealed = 0;
+        }
 
         ApplyNetworks();
         LayoutNetworks();
@@ -1273,7 +1331,11 @@ function StartScan() {
 function StartConnect(index, password) {
         wifi.connecting = index;
         wifi.connect_ticks = 0;
+        wifi.connect_ssid = NETWORKS[index].ssid;
         wifi.password = password;
+        if (UseNetworkManager()) {
+                NetworkConnect(wifi.connect_ssid, password);
+        }
         wifi.notice = "";
         wifi.notice_error = false;
 
@@ -1309,8 +1371,64 @@ function FinishConnect() {
         wifi.password = "";
 }
 
+// The part of WifiTick() with NetworkManager: waits for the job of the backend, then takes its result
+function WifiTickReal() {
+        if (!wifi.scanning && wifi.connecting < 0 && !wifi.waiting) {
+                return;
+        }
+        wifi.scan_ticks++;
+        wifi.connect_ticks++;
+
+        var state = JSON.parse(NetworkState());
+        if (!state.busy) {
+                var index = wifi.connecting;
+                var ssid = wifi.connect_ssid;
+
+                LoadNetworks(state);
+                wifi.scanning = false;
+                wifi.waiting = false;
+                wifi.connecting = -1;
+
+                if (index >= 0 && state.error) {
+                        wifi.notice = "Couldn't join " + ssid;
+                        wifi.notice_error = true;
+                        if (screen === "wifi" && wifi.password !== "") {
+                                // Most likely the password: ask again
+                                for (var i = 0; i < NETWORKS.length; i++) {
+                                        if (NETWORKS[i].ssid === ssid) {
+                                                OpenPrompt(i);
+                                                SetText("wifi_error", "Couldn't join. Check the password.");
+                                        }
+                                }
+                        }
+                } else if (index >= 0) {
+                        wifi.notice = "Connected to " + ssid;
+                        wifi.notice_error = false;
+                } else if (state.error) {
+                        wifi.notice = state.error;
+                        wifi.notice_error = true;
+                }
+                wifi.password = "";
+                ApplyWifi();
+        }
+
+        if (screen === "wifi") {
+                ApplyNetworks();
+                LayoutNetworks();
+                UpdateWifiStatus();
+                ScheduleRedraw();
+        } else if (screen === "settings") {
+                ApplyWifi();
+                ScheduleRedraw();
+        }
+}
+
 // Called every 100 ms
 function WifiTick() {
+        if (UseNetworkManager()) {
+                WifiTickReal();
+                return;
+        }
         if (wifi.scanning) {
                 wifi.scan_ticks++;
 
@@ -1342,11 +1460,18 @@ function WifiTick() {
 }
 
 function WifiSearchClicked() {
-        if (!settings.wifi) {
+        var radio_was_off = !settings.wifi;
+        if (radio_was_off) {
                 settings.wifi = true;
+                if (UseNetworkManager()) {
+                        NetworkSetWifi(true);
+                        wifi.waiting = true;
+                }
         }
         ShowScreen("wifi");
-        StartScan();
+        if (!(radio_was_off && UseNetworkManager())) {
+                StartScan(); // after the radio is on, "Scan again" does it
+        }
 }
 
 function WifiScanClicked() {
