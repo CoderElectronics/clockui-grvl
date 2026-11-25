@@ -10,16 +10,6 @@ run:
 clean:
     rm -rf {{build_dir}} build-armv6 build-arm64 dist package package.zip || true
 
-create_package:
-    mkdir package
-    cp build/clockui package/clockui
-    cp -r romfs package/romfs
-    cp platform.example.json package/platform.json
-    zip -r package.zip package
-    rm -r package
-
-# Cross builds for the Raspberry Pi Zero family, in a Linux container (Apple `container`, macOS 26+).
-# armv6: Pi Zero / Zero W, also runs on every other 32-bit Raspberry Pi OS. arm64: Pi Zero 2 W with 64-bit Raspberry Pi OS.
 container_run := "container run --rm -m 6G -c 8 -v " + justfile_directory() + ":/work -w /work clockui-build"
 
 container-start:
