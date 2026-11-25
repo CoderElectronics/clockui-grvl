@@ -129,3 +129,6 @@ Backups.backupdb
 MobileBackups.trash
 tmbootpicker.efi
 __pycache__/
+build-armv6/
+build-arm64/
+dist/

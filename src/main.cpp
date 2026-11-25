@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -61,6 +62,96 @@ static int collect_scroll(void *, SDL_Event *event)
 	return 0;
 }
 
+// SDL 2.32's evdev code reports touchscreen events without a window (a FIXME in SDL_evdev.c),
+// so on KMSDRM SDL never turns a touch into a mouse press and grvl, which reads the mouse
+// state, sees nothing. The finger events are used as the pointer here instead. A real mouse
+// takes over again as soon as it moves or clicks.
+struct Pointer {
+	bool use_touch = false;
+	bool down = false;
+	SDL_FingerID finger = 0;
+	int x = 0;
+	int y = 0;
+};
+static Pointer pointer;
+
+static void pointer_event(const SDL_Event &e)
+{
+	switch (e.type) {
+	case SDL_FINGERDOWN:
+		if (!pointer.down) {
+			pointer.finger = e.tfinger.fingerId;
+			pointer.down = true;
+		}
+		[[fallthrough]];
+	case SDL_FINGERMOTION:
+	case SDL_FINGERUP:
+		if (e.tfinger.fingerId == pointer.finger) {
+			pointer.use_touch = true;
+			pointer.x = std::clamp(static_cast<int>(e.tfinger.x * WINDOW_SIZE), 0, WINDOW_SIZE - 1);
+			pointer.y = std::clamp(static_cast<int>(e.tfinger.y * WINDOW_SIZE), 0, WINDOW_SIZE - 1);
+			if (e.type == SDL_FINGERUP) {
+				pointer.down = false;
+			}
+		}
+		break;
+	case SDL_MOUSEMOTION:
+	case SDL_MOUSEBUTTONDOWN:
+		if (e.motion.which != SDL_TOUCH_MOUSEID) {
+			pointer.use_touch = false;
+		}
+		break;
+	}
+}
+
+// The pointer as the UI sees it: the finger when one was used last, otherwise the mouse
+static bool pointer_state(int *x, int *y)
+{
+	if (pointer.use_touch) {
+		*x = pointer.x;
+		*y = pointer.y;
+		return pointer.down;
+	}
+	return (SDL_GetMouseState(x, y) & SDL_BUTTON_LMASK) != 0;
+}
+
+class TouchApp : public grvl::LinuxDesktopApp {
+public:
+	using grvl::LinuxDesktopApp::LinuxDesktopApp;
+
+	// Same as grvl's LinuxDesktopApp::Poll(), except for where the pointer comes from
+	void Poll() override
+	{
+		auto &mgr = grvl::Manager::GetInstance();
+		SDL_Event event;
+
+		while (SDL_PollEvent(&event)) {
+			pointer_event(event);
+			switch (event.type) {
+			case SDL_MOUSEWHEEL:
+				mgr.MarkUserActivity();
+				break;
+			case SDL_TEXTINPUT:
+				mgr.ProcessTextInput(event.text.text);
+				break;
+			case SDL_QUIT:
+				should_run = false;
+				break;
+			case SDL_KEYDOWN:
+				mgr.ProcessKeyInput(true, event.key.keysym.sym, static_cast<uint16_t>(event.key.keysym.sym));
+				break;
+			case SDL_KEYUP:
+				mgr.ProcessKeyInput(false, event.key.keysym.sym, static_cast<uint16_t>(event.key.keysym.sym));
+				break;
+			}
+		}
+
+		int x, y;
+		const bool down = pointer_state(&x, &y);
+		mgr.ProcessTouchPoint(down, std::min(x, width), std::min(y, height));
+	}
+};
+
 // Hands the time to callbacks.js, as clk_* globals
 static void publish_clock()
 {
@@ -102,9 +193,12 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	grvl::LinuxDesktopApp app { WINDOW_SIZE, WINDOW_SIZE };
+	TouchApp app { WINDOW_SIZE, WINDOW_SIZE };
 	app.SetTitle("ClockUI");
 	grvl::Application::Init(&app);
+
+	// The window exists now. A touch panel has no use for a pointer, and it would sit on the last tap.
+	SDL_ShowCursor(SDL_DISABLE);
 
 	SDL_AddEventWatch(collect_scroll, nullptr);
 
@@ -167,10 +261,10 @@ int main(int argc, char **argv)
 		// The pointer is there for ClockTick() as well as FrameTick(): the alarm editor repeats a held arrow
 		grvl::JSEngine::DefineGlobalNumber("scroll_px", scroll_px.exchange(0));
 		int mouse_x, mouse_y;
-		const Uint32 buttons = SDL_GetMouseState(&mouse_x, &mouse_y);
+		const bool pointer_down = pointer_state(&mouse_x, &mouse_y);
 		grvl::JSEngine::DefineGlobalNumber("mouse_x", mouse_x);
 		grvl::JSEngine::DefineGlobalNumber("mouse_y", mouse_y);
-		grvl::JSEngine::DefineGlobalNumber("mouse_down", (buttons & SDL_BUTTON_LMASK) != 0);
+		grvl::JSEngine::DefineGlobalNumber("mouse_down", pointer_down);
 
 		if (frame_start >= next_clock_tick) {
 			next_clock_tick += CLOCK_TICK_MS;

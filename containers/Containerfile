@@ -1,0 +1,41 @@
+# Build image for the Raspberry Pi Zero family. Run it with Apple's `container` tool (see the justfile).
+#
+# - arm64:  Debian bookworm arm64 is what 64-bit Raspberry Pi OS (bookworm) is based on, and the container
+#           VM on Apple silicon is arm64, so the Pi Zero 2 W build is native here and needs no cross compiler.
+# - armv6:  Pi Zero / Zero W (ARM1176, VFPv2) need armv6 code and libraries. Debian's armhf is armv7, so a
+#           Raspbian sysroot (the base of 32-bit Raspberry Pi OS) is unpacked into /opt/sysroot-armv6 and
+#           clang cross compiles against it (see toolchains/armv6-rpi.cmake). Nothing armv6 is ever executed.
+FROM docker.io/library/debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates git wget gnupg zip file pkg-config \
+      cmake ninja-build build-essential \
+      libsdl2-dev \
+      clang lld binutils-arm-linux-gnueabihf \
+      mmdebstrap \
+ && rm -rf /var/lib/apt/lists/*
+
+# Raspbian archive key. The key id is the one apt reports for the archive, so check it before trusting the file.
+RUN wget -q -O /tmp/raspbian.key http://raspbian.raspberrypi.org/raspbian.public.key \
+ && gpg --show-keys --with-colons /tmp/raspbian.key | grep -q 9165938D90FDDD2E \
+ && gpg --dearmor < /tmp/raspbian.key > /usr/share/keyrings/raspbian.gpg \
+ && rm /tmp/raspbian.key
+
+# variant=extract only unpacks the packages (no maintainer scripts), which is all a sysroot needs.
+RUN mmdebstrap --mode=root --variant=extract --architectures=armhf --skip=check/qemu \
+      --keyring=/usr/share/keyrings/raspbian.gpg \
+      --include=libc6-dev,libgcc-12-dev,libstdc++-12-dev,libsdl2-dev \
+      bookworm /opt/sysroot-armv6 http://raspbian.raspberrypi.org/raspbian \
+ && rm -rf /var/cache/apt /var/lib/apt/lists/*
+
+# Absolute symlinks (libm.so -> /lib/arm-linux-gnueabihf/libm.so.6) would point into the container, not the sysroot.
+RUN cd /opt/sysroot-armv6 \
+ && find . -type l | while read -r l; do \
+      t=$(readlink "$l"); \
+      case "$t" in /*) ln -sfn "$(realpath -m --relative-to="$(dirname "$l")" "/opt/sysroot-armv6$t")" "$l";; esac; \
+    done
+
+WORKDIR /work

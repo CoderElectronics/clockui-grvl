@@ -1,0 +1,140 @@
+diff --git a/include/grvl/container/VerticalScrollView.h b/include/grvl/container/VerticalScrollView.h
+index 889be0c..f1c10ba 100644
+--- a/include/grvl/container/VerticalScrollView.h
++++ b/include/grvl/container/VerticalScrollView.h
+@@ -91,6 +91,7 @@ namespace grvl {
+         int32_t itemsHeight { 0 };
+         int8_t animation { 0 };
+         float dSpeed { 0 };
++        float scrollFraction { 0 };
+         uint32_t ElementColor { COLOR_ARGB8888_BROWN };
+         uint32_t SplitLineColor { COLOR_ARGB8888_TRANSPARENT };
+         uint64_t scrollingTimestamp { 0 };
+diff --git a/src/container/VerticalScrollView.cpp b/src/container/VerticalScrollView.cpp
+index 363ebdd..c293357 100644
+--- a/src/container/VerticalScrollView.cpp
++++ b/src/container/VerticalScrollView.cpp
+@@ -15,6 +15,8 @@
+ // SPDX-License-Identifier: Apache-2.0
+ 
+ #include <grvl/Manager.h>
++#include <cmath>
++#include <algorithm>
+ #include <grvl/component/Image.h>
+ #include <grvl/container/VerticalScrollView.h>
+ 
+@@ -184,22 +186,36 @@ namespace grvl {
+ 
+         static constexpr auto speedMultipler = 30;
+         static constexpr auto speedScale = 1000;
+-        if(animation < 0) {
+-            dSpeed += speedMultipler * ((float)(grvl::Callbacks()->get_timestamp() - scrollingTimestamp) / speedScale);
+-            if(dSpeed > 0 || Scroll == 0) {
+-                dSpeed = 0;
+-                animation = 0;
+-            }
+-            scrollingTimestamp = grvl::Callbacks()->get_timestamp();
+-            SetScrollingValue(Scroll + dSpeed);
+-        } else if(animation > 0) {
+-            dSpeed -= speedMultipler * ((float)(grvl::Callbacks()->get_timestamp() - scrollingTimestamp) / speedScale);
+-            if(dSpeed < 0 || Scroll == ScrollMax) {
+-                dSpeed = 0;
+-                animation = 0;
++        // dSpeed is in pixels per 16 ms. The list slows down by flingDeceleration of those per second, and
++        // moves by the time that passed since the last frame, so a slow frame rate does not make a fling longer.
++        static constexpr float flingDeceleration = 60.f;
++        static constexpr float speedUnitMs = 16.f;
++        static constexpr float longestFrameMs = 50.f;
++        if(animation != 0) {
++            const uint64_t now = grvl::Callbacks()->get_timestamp();
++            const float elapsed = (std::min)(static_cast<float>(now - scrollingTimestamp), longestFrameMs);
++            const float slowdown = flingDeceleration * elapsed / 1000.f;
++            scrollingTimestamp = now;
++
++            if(animation < 0) {
++                dSpeed += slowdown;
++                if(dSpeed > 0 || Scroll == 0) {
++                    dSpeed = 0;
++                    animation = 0;
++                }
++            } else {
++                dSpeed -= slowdown;
++                if(dSpeed < 0 || Scroll == ScrollMax) {
++                    dSpeed = 0;
++                    animation = 0;
++                }
+             }
+-            scrollingTimestamp = grvl::Callbacks()->get_timestamp();
+-            SetScrollingValue(Scroll + dSpeed);
++
++            // Keep the part of a pixel that is left over, or a slow fling stops early
++            scrollFraction += dSpeed * elapsed / speedUnitMs;
++            const int steps = static_cast<int>(scrollFraction);
++            scrollFraction -= steps;
++            SetScrollingValue(Scroll + steps);
+         }
+ 
+         int tempScrollChange = ScrollChange; // Store current values
+@@ -401,6 +417,12 @@ namespace grvl {
+                                                           int32_t modificator)
+     {
+         if(tp.GetState() == Touch::Pressed) {
++            for(auto& sample : speedSamples) {
++                sample = 0;
++            }
++            currentSample = 0;
++            scrollFraction = 0;
++            scrollingTimestamp = grvl::Callbacks()->get_timestamp(); // the time of the last movement of the finger
+             if(!animation) { // still scrolling
+                 touchActive = false;
+                 childDropped = false;
+@@ -484,9 +506,14 @@ namespace grvl {
+             // NOLINTBEGIN
+             if(scrollingEnabled) {
+                 if(deltaY != 0) {
+-                    // calculate scrolling speed by sampling 3 Touch::Moving Events
++                    // Speed in pixels per 16 ms, from the time the finger took for the distance. In pixels per
++                    // event it depended on the frame rate, and so did the distance of the fling.
++                    const uint64_t now = grvl::Callbacks()->get_timestamp();
++                    const int64_t elapsed = std::max<int64_t>(1, static_cast<int64_t>(now - scrollingTimestamp));
++                    scrollingTimestamp = now;
++
+                     const int SAMPLES = 3;
+-                    speedSamples[++currentSample % SAMPLES] = deltaY;
++                    speedSamples[++currentSample % SAMPLES] = static_cast<int32_t>(std::lround(deltaY * 16.f / elapsed));
+                     int validSamples = 0;
+                     for(int i = 0; i < SAMPLES; i++) {
+                         if(speedSamples[i] != 0) {
+@@ -494,19 +521,9 @@ namespace grvl {
+                             ++validSamples;
+                         }
+                     }
+-                    if(validSamples < 3 && abs(avg) > 2) {
+-                        // undersampling, assume high acceleration due to a very short touch
+-                        avg = 45 * (avg < 0 ? -1 : 1);
+-                    } else {
+-                        avg /= validSamples;
+-                        // acceleration factor (experimental)
+-                        avg *= 1.2f;
+-                        if(abs(avg) < 25) {
+-                            // increase slow speeds, to force a user feedback
+-                            avg *= 2.f;
+-                        }
+-                        // set speed directly
+-                        dSpeed = avg;
++                    if(validSamples > 0) {
++                        static constexpr float fastestFling = 32.f;
++                        dSpeed = std::clamp(static_cast<float>(avg) / validSamples, -fastestFling, fastestFling);
+                     }
+                 }
+                 if(tp.GetState() == Touch::Moving) {
+@@ -517,6 +534,9 @@ namespace grvl {
+             }
+ 
+             if(tp.GetState() == Touch::Released) {
++                if(grvl::Callbacks()->get_timestamp() - scrollingTimestamp > 80) {
++                    dSpeed = 0;
++                }
+                 if(!tp.GetDeltaY() && !avg) {
+                     // stop the list, if there is no movement in the last few samples
+                     dSpeed = 0;
