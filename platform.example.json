@@ -10,6 +10,6 @@
     "command": "systemctl poweroff"
   },
   "networkmanager": {
-    "enabled": false
+    "enabled": true
   }
 }

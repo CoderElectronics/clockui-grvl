@@ -1,0 +1,21 @@
+[Unit]
+Description=clockUI GRVL
+After=systemd-user-sessions.service NetworkManager.service
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/home/clockui
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=CLOCKUI_CONFIG=/home/clockui/config.json
+Environment=CLOCKUI_PLATFORM=/home/clockui/platform.json
+ExecStart=/home/clockui/clockui-grvl-armv6/clockui
+Restart=always
+RestartSec=2
+
+StandardInput=tty
+StandardOutput=journal
+TTYPath=/dev/tty1
+
+[Install]
+WantedBy=multi-user.target
