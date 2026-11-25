@@ -22,7 +22,7 @@ target_link_libraries(SDL2 INTERFACE SDL2::SDL2)
 
 # grvl, with its SDL2 backend. The commit is pinned: the widgets in src/ use
 # Painter::DrawAntialiasedPixel, which later grvl versions moved elsewhere.
-# patches/grvl-scroll.patch makes a fling in VerticalScrollView depend on time and not on the
+# scripts/patches/grvl-scroll.patch makes a fling in VerticalScrollView depend on time and not on the
 # frame rate, so a list does not coast far on a slow device. It is skipped if already applied.
 include(FetchContent)
 FetchContent_Declare(
@@ -30,8 +30,8 @@ FetchContent_Declare(
   GIT_REPOSITORY https://github.com/antmicro/grvl.git
   GIT_TAG 34a0d12f42eca174585b84c87ac4595332d145a3
   PATCH_COMMAND ${CMAKE_COMMAND}
-                -DPATCH_FILE=${CMAKE_CURRENT_SOURCE_DIR}/patches/grvl-scroll.patch
-                -P ${CMAKE_CURRENT_SOURCE_DIR}/patches/apply_patch.cmake)
+                -DPATCH_FILE=${CMAKE_CURRENT_SOURCE_DIR}/scripts/patches/grvl-scroll.patch
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/scripts/patches/apply_patch.cmake)
 set(GRVL_LINUX_DESKTOP ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(grvl)
 

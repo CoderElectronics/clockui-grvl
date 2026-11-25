@@ -16,7 +16,7 @@ just clean
 ## Cross-compiling for the Pi Zero
 
 Both targets are built in a Linux container on the Mac, with Apple's [`container`](https://github.com/apple/container)
-tool (`brew install container`, macOS 26 on Apple silicon). The image is made from `containers/Containerfile`. It has
+tool (`brew install container`, macOS 26 on Apple silicon). The image is made from `scripts/containers/Containerfile`. It has
 Debian bookworm with clang, CMake and Ninja, and a Raspbian bookworm sysroot in `/opt/sysroot-armv6`. The first run of
 `container-start` may ask to install the recommended kernel.
 
@@ -25,10 +25,10 @@ just container-start
 just image
 just build-armv6      # Pi Zero, Zero W (and every 32-bit Raspberry Pi OS): build-armv6/clockui
 just build-arm64      # Pi Zero 2 W with 64-bit Raspberry Pi OS: build-arm64/clockui
-just package armv6    # dist/clockui-armv6.zip with the executable, romfs/ and platform.json
+just package armv6    # build/clockui-grvl-armv6.zip, which unzips to clockui-grvl-armv6/ with the executable, romfs/ and platform.json
 ```
 
-- `armv6` is cross compiled by clang against the sysroot (`toolchains/armv6-rpi.cmake`: ARM1176, VFPv2, hard float,
+- `armv6` is cross compiled by clang against the sysroot (`scripts/armv6-rpi.cmake`: ARM1176, VFPv2, hard float,
   no NEON, because the Zero has none). Debian's own armhf packages are ARMv7 and would crash on a Zero. It also runs on
   a Zero 2 W with 32-bit Raspberry Pi OS, but the arm64 build is faster there.
 - `arm64` is the container's own architecture, so it is a native build and not a cross compile.
@@ -56,7 +56,7 @@ too). Pass a directory to use another one.
 
 - Mouse and keyboard work as expected. The mouse wheel and the arrow, Page Up/Down, Home and End keys scroll.
 - `Esc` quits. On a framebuffer there is no window to close.
-- The mouse cursor is hidden.
+- The mouse cursor is hidden. Set `CLOCKUI_CURSOR=1` to show it again. `just run` does.
 
 On a Linux console without X11 or Wayland, select the KMS/DRM video driver:
 
@@ -71,7 +71,7 @@ events from them and grvl, which only reads the mouse, would see nothing. `Touch
 as the pointer, and goes back to the mouse once a real mouse moves or clicks. The Waveshare 4inch DPI LCD (C) works
 this way.
 
-grvl is patched when it is fetched (`patches/grvl-scroll.patch`, applied by `patches/apply_patch.cmake`). A fling of a
+grvl is patched when it is fetched (`scripts/patches/grvl-scroll.patch`, applied by `scripts/patches/apply_patch.cmake`). A fling of a
 scrolling list is timed by the clock and not by the frame rate. Without this a list keeps scrolling far after the
 finger is lifted on a slow device such as the Pi Zero. `flingDeceleration` and `fastestFling` in the patch set how far it
 coasts.

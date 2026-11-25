@@ -5,29 +5,30 @@ build:
     cmake --build {{build_dir}}
 
 run:
-	./build/clockui
+	CLOCKUI_CURSOR=1 ./build/clockui
 
 clean:
     rm -rf {{build_dir}} build-armv6 build-arm64 dist package package.zip || true
 
+# container cross compilation system
 container_run := "container run --rm -m 6G -c 8 -v " + justfile_directory() + ":/work -w /work clockui-build"
 
 container-start:
     container system start --enable-kernel-install || true
 
 image:
-    container build -t clockui-build -f containers/Containerfile containers
+    container build -t clockui-build -f scripts/containers/Containerfile scripts/containers
 
 build-armv6:
-    {{container_run}} sh -c "cmake -S . -B build-armv6 -G Ninja -DCMAKE_TOOLCHAIN_FILE=toolchains/armv6-rpi.cmake -DWITH_NEON=OFF -DWITH_ACLE=OFF && cmake --build build-armv6"
+    {{container_run}} sh -c "cmake -S . -B build-armv6 -G Ninja -DCMAKE_TOOLCHAIN_FILE=scripts/armv6-rpi.cmake -DWITH_NEON=OFF -DWITH_ACLE=OFF && cmake --build build-armv6"
 
 build-arm64:
     {{container_run}} sh -c "cmake -S . -B build-arm64 -G Ninja && cmake --build build-arm64"
 
-# package <armv6|arm64> makes dist/clockui-<target>.zip with the executable, romfs and platform.json
+# package <armv6|arm64> makes build/clockui-grvl-<target>.zip (extracts to clockui-grvl-<target>/ with the executable, romfs and platform.json)
 package target:
-    rm -rf dist/{{target}} && mkdir -p dist/{{target}}
-    cp build-{{target}}/clockui dist/{{target}}/clockui
-    cp -r romfs dist/{{target}}/romfs
-    cp platform.example.json dist/{{target}}/platform.json
-    cd dist && rm -f clockui-{{target}}.zip && zip -qr clockui-{{target}}.zip {{target}} && rm -r {{target}}
+    rm -rf {{build_dir}}/clockui-grvl-{{target}} && mkdir -p {{build_dir}}/clockui-grvl-{{target}}
+    cp build-{{target}}/clockui {{build_dir}}/clockui-grvl-{{target}}/clockui
+    cp -r romfs {{build_dir}}/clockui-grvl-{{target}}/romfs
+    cp platform.example.json {{build_dir}}/clockui-grvl-{{target}}/platform.json
+    cd {{build_dir}} && rm -f clockui-grvl-{{target}}.zip && zip -qr clockui-grvl-{{target}}.zip clockui-grvl-{{target}} && rm -r clockui-grvl-{{target}}

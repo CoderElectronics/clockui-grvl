@@ -4,7 +4,7 @@
 #           VM on Apple silicon is arm64, so the Pi Zero 2 W build is native here and needs no cross compiler.
 # - armv6:  Pi Zero / Zero W (ARM1176, VFPv2) need armv6 code and libraries. Debian's armhf is armv7, so a
 #           Raspbian sysroot (the base of 32-bit Raspberry Pi OS) is unpacked into /opt/sysroot-armv6 and
-#           clang cross compiles against it (see toolchains/armv6-rpi.cmake). Nothing armv6 is ever executed.
+#           clang cross compiles against it (see scripts/armv6-rpi.cmake). Nothing armv6 is ever executed.
 FROM docker.io/library/debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive

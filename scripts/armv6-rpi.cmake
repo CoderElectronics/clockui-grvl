@@ -1,6 +1,6 @@
 # Cross compile for the Raspberry Pi Zero / Zero W (ARM1176JZF-S, ARMv6, VFPv2, hard float) with clang
 # against a Raspbian sysroot. The binary also runs on the Pi 1, and on a Pi Zero 2 W running 32-bit
-# Raspberry Pi OS. Used inside the container made from containers/Containerfile.
+# Raspberry Pi OS. Used inside the container made from scripts/containers/Containerfile.
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR arm)
 

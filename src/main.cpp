@@ -2,6 +2,8 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -185,6 +187,8 @@ static void set_label(const char *id, const std::string &text)
 int main(int argc, char **argv)
 {
 	const fs::path romfs = argc > 1 ? fs::path(argv[1]) : executable_dir() / "romfs";
+	const char *cursor_env = std::getenv("CLOCKUI_CURSOR");
+	const bool show_cursor = cursor_env && *cursor_env && std::strcmp(cursor_env, "0") != 0;
 
 	if (!fs::is_directory(romfs)) {
 		std::fprintf(stderr, "romfs directory not found: %s\n"
@@ -197,8 +201,9 @@ int main(int argc, char **argv)
 	app.SetTitle("ClockUI");
 	grvl::Application::Init(&app);
 
-	// The window exists now. A touch panel has no use for a pointer, and it would sit on the last tap.
-	SDL_ShowCursor(SDL_DISABLE);
+	// The window exists now. A touch panel has no use for a pointer, and it would sit on the last tap,
+	// so it is hidden unless CLOCKUI_CURSOR is set.
+	SDL_ShowCursor(show_cursor ? SDL_ENABLE : SDL_DISABLE);
 
 	SDL_AddEventWatch(collect_scroll, nullptr);
 
