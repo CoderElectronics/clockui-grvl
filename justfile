@@ -8,9 +8,7 @@ run:
 	./build/clockui
 
 clean:
-    rm -rf {{build_dir}} build-armv6 build-arm64
-    rm -rf package || true
-    rm package.zip || true
+    rm -rf {{build_dir}} build-armv6 build-arm64 dist package package.zip || true
 
 create_package:
     mkdir package

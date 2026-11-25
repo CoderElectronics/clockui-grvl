@@ -2,33 +2,33 @@
 <doc xmlns:xi="http://www.w3.org/2001/XInclude">
     <customView id="music" backgroundColor="#FF0A0A0A">
         <image id="bg" contentId="bg_face" x="0" y="0" />
-        <image id="art_relax" contentId="art_relax" x="240" y="48" />
-        <image id="art_rain" contentId="art_rain" x="240" y="48" visible="false" />
-        <image id="art_jazz" contentId="art_jazz" x="240" y="48" visible="false" />
-        <image id="art_chimes" contentId="art_chimes" x="240" y="48" visible="false" />
-        <label id="music_name" x="60" y="320" width="600" height="36" text="" font="inter-medium-28" textColor="#FFF2F2F3" alignment="Center" />
-        <label id="music_desc" x="60" y="362" width="600" height="26" text="" font="inter-regular-18" textColor="#FF8E8E93" alignment="Center" />
-        <button id="chip_0" x="62" y="414" width="140" height="36" text="Relax" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
-        <button id="chip_1" x="214" y="414" width="140" height="36" text="Jazz" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
-        <button id="chip_2" x="366" y="414" width="140" height="36" text="Rain" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
-        <button id="chip_3" x="518" y="414" width="140" height="36" text="Chimes" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
-        <roundSlider id="music_progress" x="60" y="464" width="600" height="16" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SeekChanged" />
-        <label id="music_elapsed" x="60" y="487" width="100" height="20" text="0:00" font="inter-regular-14" textColor="#FF8E8E93" alignment="Left" />
-        <label id="music_length" x="560" y="487" width="100" height="20" text="0:00" font="inter-regular-14" textColor="#FF8E8E93" alignment="Right" />
-        <image id="music_prev_icon" contentId="ic_prev" x="200" y="544" />
-        <division id="music_play_disc" x="322" y="522" width="76" height="76" backgroundColor="#FFF2F2F3" borderType="box" borderArcRadius="38" />
-        <image id="music_play_icon" contentId="ic_play" x="341" y="541" />
-        <image id="music_pause_icon" contentId="ic_pause" x="340" y="540" visible="false" />
-        <image id="music_next_icon" contentId="ic_next" x="484" y="544" />
-        <button id="music_prev" x="190" y="534" width="56" height="56" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PrevClicked" />
-        <button id="music_play" x="322" y="522" width="76" height="76" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PlayPauseClicked" />
-        <button id="music_next" x="474" y="534" width="56" height="56" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NextClicked" />
-        <image id="music_volume_icon" contentId="ic_volume" x="60" y="626" />
-        <roundSlider id="music_volume" x="104" y="630" width="500" height="16" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
-        <label id="music_volume_value" x="584" y="626" width="76" height="24" text="40%" font="inter-regular-16" textColor="#FF8E8E93" alignment="Right" />
+        <image id="art_relax" contentId="art_relax" x="240" y="40" />
+        <image id="art_rain" contentId="art_rain" x="240" y="40" visible="false" />
+        <image id="art_jazz" contentId="art_jazz" x="240" y="40" visible="false" />
+        <image id="art_chimes" contentId="art_chimes" x="240" y="40" visible="false" />
+        <label id="music_name" x="60" y="292" width="600" height="40" text="" font="inter-medium-32" textColor="#FFF2F2F3" alignment="Center" />
+        <label id="music_desc" x="60" y="336" width="600" height="28" text="" font="inter-regular-20" textColor="#FF8E8E93" alignment="Center" />
+        <button id="chip_0" x="45" y="380" width="150" height="52" text="Relax" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="26" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_1" x="205" y="380" width="150" height="52" text="Jazz" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="26" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_2" x="365" y="380" width="150" height="52" text="Rain" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="26" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <button id="chip_3" x="525" y="380" width="150" height="52" text="Chimes" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="26" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="PlaylistClicked" />
+        <roundSlider id="music_progress" x="60" y="456" width="600" height="24" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SeekChanged" />
+        <label id="music_elapsed" x="60" y="488" width="100" height="26" text="0:00" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
+        <label id="music_length" x="560" y="488" width="100" height="26" text="0:00" font="inter-regular-18" textColor="#FF8E8E93" alignment="Right" />
+        <image id="music_prev_icon" contentId="ic_prev" x="182" y="544" />
+        <division id="music_play_disc" x="308" y="520" width="104" height="104" backgroundColor="#FFF2F2F3" borderType="box" borderArcRadius="52" />
+        <image id="music_play_icon" contentId="ic_play" x="330" y="540" />
+        <image id="music_pause_icon" contentId="ic_pause" x="328" y="540" visible="false" />
+        <image id="music_next_icon" contentId="ic_next" x="482" y="544" />
+        <button id="music_prev" x="170" y="532" width="80" height="80" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PrevClicked" />
+        <button id="music_play" x="308" y="520" width="104" height="104" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="PlayPauseClicked" />
+        <button id="music_next" x="470" y="532" width="80" height="80" text="" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="0" backgroundColor="#00000000" borderColor="#00000000" activeBackgroundColor="#00000000" onClick="NextClicked" />
+        <image id="music_volume_icon" contentId="ic_volume" x="60" y="638" />
+        <roundSlider id="music_volume" x="112" y="646" width="485" height="24" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
+        <label id="music_volume_value" x="584" y="642" width="76" height="30" text="40%" font="inter-regular-20" textColor="#FF8E8E93" alignment="Right" />
         <image id="airplay_screen" contentId="airplay_bg" x="0" y="0" visible="false" />
-        <label id="airplay_hint" x="60" y="456" width="600" height="28" text="Connect from the same Wi-Fi network" font="inter-regular-20" textColor="#FF8E8E93" alignment="Center" visible="false" />
-        <button id="airplay_button" x="20" y="20" width="130" height="36" text="AirPlay" font="inter-medium-16" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="18" backgroundColor="#FF000000" borderColor="#FF26262A" activeBackgroundColor="#FF1C1C1F" onClick="AirPlayClicked" />
+        <label id="airplay_hint" x="60" y="456" width="600" height="28" text="Connect from the same Wi-Fi network" font="inter-regular-22" textColor="#FF8E8E93" alignment="Center" visible="false" />
+        <button id="airplay_button" x="20" y="20" width="170" height="52" text="AirPlay" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="26" backgroundColor="#FF000000" borderColor="#FF26262A" activeBackgroundColor="#FF1C1C1F" onClick="AirPlayClicked" />
         <xi:include href="chrome.xml" />
     </customView>
 </doc>

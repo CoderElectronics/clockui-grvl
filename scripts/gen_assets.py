@@ -202,14 +202,14 @@ def make_icons():
             ("music", icon_music), ("settings", icon_settings)]
     for name, fn in tabs:
         for suffix, color in (("", GRAY), ("_on", WHITE)):
-            m = Mask(32)
+            m = Mask(40)
             fn(m)
             save(m.render(color), f"ic_{name}{suffix}.png")
 
     small = [("wifi", icon_wifi), ("sun", icon_sun), ("volume", icon_volume), ("refresh", icon_refresh),
              ("gear", icon_settings), ("clock", icon_analog)]
     for name, fn in small:
-        m = Mask(24)
+        m = Mask(40)
         fn(m)
         save(m.render(GRAY), f"ic_{name}.png")
 
@@ -231,8 +231,8 @@ def make_icons():
         img.alpha_composite(lit.render((220, 220, 225)))
         save(img, f"ic_wifi_l{level}.png")
 
-    for name, fn, size, color in [("prev", icon_prev, 36, WHITE), ("next", icon_next, 36, WHITE),
-                                  ("play", icon_play, 40, DARK), ("pause", icon_pause, 40, DARK)]:
+    for name, fn, size, color in [("prev", icon_prev, 56, WHITE), ("next", icon_next, 56, WHITE),
+                                  ("play", icon_play, 64, DARK), ("pause", icon_pause, 64, DARK)]:
         m = Mask(size)
         fn(m)
         save(m.render(color), f"ic_{name}.png")
@@ -240,7 +240,7 @@ def make_icons():
     make_chevrons()
 
     # Slider knob
-    m = Mask(28)
+    m = Mask(40)
     m.circle(0.5, 0.5, 0.48)
     save(m.render(WHITE), "slider_knob.png")
 

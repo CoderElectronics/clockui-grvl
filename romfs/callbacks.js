@@ -1,6 +1,6 @@
 /*
- * Smart alarm clock UI. All data (alarms, playlists, settings) is fake and lives here,
- * there is no backend behind any of it.
+ * Smart alarm clock UI. The alarms and the settings are kept in the config file, the Wi-Fi is NetworkManager's,
+ * see network.h. The playlists are the files of sounds/.
  *
  * main.cpp provides the time as the clk_* globals and calls ClockTick() every 100 ms. It calls
  * FrameTick() on every frame, with the scrolling asked for by the wheel and the keys in scroll_px
@@ -47,13 +47,7 @@ var MAX_ALARMS = 8;
 var NAME_LENGTH = 20;
 var SNOOZE_MINUTES = 9;
 var RING_MAX_TICKS = 3000; // an alarm that is not answered stops after 5 minutes
-var ALARMS = [
-        { h: 6, m: 45, name: "Weekday wake-up", days: [1, 1, 1, 1, 1, 0, 0], on: true, tone: 0 },
-        { h: 8, m: 30, name: "Weekend lie-in", days: [0, 0, 0, 0, 0, 1, 1], on: true, tone: 2 },
-        { h: 7, m: 15, name: "Gym", days: [0, 1, 0, 1, 0, 0, 0], on: false, tone: 3 },
-        { h: 13, m: 0, name: "Power nap", days: [0, 0, 0, 0, 0, 0, 0], on: false, tone: 1 },
-        { h: 22, m: 30, name: "Wind down", days: [1, 1, 1, 1, 1, 1, 1], on: true, tone: 4 }
-];
+var ALARMS = []; // none to start with, they are made on the alarms page and kept in the config file
 
 // The music of each playlist is the file with its lowercase name in sounds/, see StartMusic()
 var PLAYLISTS = [
@@ -93,7 +87,7 @@ var SCROLL_VIEWS = {
 };
 // The bar floats over the bottom of the screen, so the scrolling bodies end with room to scroll the last row clear of it
 var BAR_CLEARANCE = 80;
-var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 2040 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
+var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 2633 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
 var thumb_state = "";
 
 function pad2(n) {
@@ -306,7 +300,7 @@ function UpdateAnalog() {
 
 // Shows as many alarm cards as there are alarms, and sizes the scrolling area to fit
 function LayoutAlarms() {
-        var bottom = 112 + Math.max(ALARMS.length - 1, 0) * 124 + 112;
+        var bottom = 146 + Math.max(ALARMS.length - 1, 0) * 148 + 136;
 
         SetVisible("alarms_empty", ALARMS.length === 0);
         SetVisible("alarm_new", ALARMS.length < MAX_ALARMS);
@@ -1009,12 +1003,10 @@ function SwitchToggled(caller) {
                 }
                 settings[name.substring(3)] = on;
                 if (name === "sw_wifi") {
-                        if (UseNetworkManager()) {
-                                NetworkSetWifi(on);
-                                wifi.waiting = true;
-                                if (!on) {
-                                        wifi.connected = -1;
-                                }
+                        NetworkSetWifi(on);
+                        wifi.waiting = true;
+                        if (!on) {
+                                wifi.connected = -1;
                         }
                         ApplyWifi();
                 } else if (name === "sw_hour24") {
@@ -1178,23 +1170,12 @@ function ZoneClicked(caller) {
 
 /* ------------------------------------------------------------------ Wi-Fi networks */
 
-// The networks the scan finds. There is no radio: the scan only reveals this list, one by one
-var NETWORKS = [
-        { ssid: "Home-5G", secured: true, level: 3, ip: "192.168.1.42" },
-        { ssid: "Home-2.4G", secured: true, level: 3, ip: "192.168.1.43" },
-        { ssid: "NETGEAR-47", secured: true, level: 2, ip: "192.168.0.18" },
-        { ssid: "Cafe Guest", secured: false, level: 2, ip: "10.20.0.114" },
-        { ssid: "TP-Link_9A21", secured: true, level: 1, ip: "192.168.0.101" },
-        { ssid: "The Neighbours", secured: true, level: 1, ip: "192.168.2.9" },
-        { ssid: "xfinitywifi", secured: false, level: 1, ip: "10.1.10.77" }
-];
+// The networks of the last scan, from NetworkState(), see LoadNetworks()
+var NETWORKS = [];
 var SIGNAL_TEXT = ["", "Weak", "Good", "Excellent"];
 
-var SCAN_TICKS = 34;
-var CONNECT_TICKS = 20;
-
 var wifi = {
-        connected: 0,        // index in NETWORKS, -1 for none
+        connected: -1,       // index in NETWORKS, -1 for none
         scanning: false,
         scan_ticks: 0,
         revealed: 0,         // how many networks the scan found so far
@@ -1209,18 +1190,7 @@ var wifi = {
         waiting: false       // a job of the NetworkManager backend runs that the page does not show
 };
 
-// With NetworkManager (platform.json, see network.h) the networks are the real ones, and this list
-// starts empty. Without it the simulated list above is used.
 var NM_MAX_NETWORKS = 7; // the rows of wifi.xml
-
-function UseNetworkManager() {
-        return NetworkAvailable();
-}
-
-if (UseNetworkManager()) {
-        NETWORKS = [];
-        wifi.connected = -1;
-}
 
 // Takes the networks of a NetworkState() result
 function LoadNetworks(state) {
@@ -1246,7 +1216,7 @@ function LoadNetworks(state) {
 
 // Reads the connection without a new scan, for the details of the settings
 function WifiInfo() {
-        if (UseNetworkManager() && settings.wifi && !wifi.scanning && wifi.connecting < 0) {
+        if (settings.wifi && !wifi.scanning && wifi.connecting < 0) {
                 NetworkRefresh(false);
                 wifi.waiting = true;
         }
@@ -1293,12 +1263,12 @@ function UpdateWifiStatus() {
 
         if (wifi.scanning) {
                 text = "Searching for networks...";
-                progress = UseNetworkManager() ? (wifi.scan_ticks * 4) % 100 : wifi.scan_ticks / SCAN_TICKS * 100;
+                progress = (wifi.scan_ticks * 4) % 100;
         } else if (wifi.connecting >= 0) {
                 text = "Connecting to " + wifi.connect_ssid + "...";
-                progress = UseNetworkManager() ? (wifi.connect_ticks * 4) % 100 : wifi.connect_ticks / CONNECT_TICKS * 100;
+                progress = (wifi.connect_ticks * 4) % 100;
         } else if (text === "") {
-                text = wifi.revealed + " networks found";
+                text = !NetworkAvailable() ? "Wi-Fi is not available on this device" : wifi.revealed + " networks found";
         }
 
         SetText("wifi_status", text);
@@ -1315,12 +1285,7 @@ function StartScan() {
         wifi.scan_ticks = 0;
         wifi.notice = "";
         wifi.notice_error = false;
-        if (UseNetworkManager()) {
-                // The list stays until the new one is there
-                NetworkRefresh(true);
-        } else {
-                wifi.revealed = 0;
-        }
+        NetworkRefresh(true); // the list stays until the new one is there
 
         ApplyNetworks();
         LayoutNetworks();
@@ -1333,9 +1298,8 @@ function StartConnect(index, password) {
         wifi.connect_ticks = 0;
         wifi.connect_ssid = NETWORKS[index].ssid;
         wifi.password = password;
-        if (UseNetworkManager()) {
-                NetworkConnect(wifi.connect_ssid, password);
-        }
+        wifi.saved_try = password === "" && NETWORKS[index].secured;
+        NetworkConnect(wifi.connect_ssid, password);
         wifi.notice = "";
         wifi.notice_error = false;
 
@@ -1344,35 +1308,8 @@ function StartConnect(index, password) {
         ScheduleRedraw();
 }
 
-// There is no network to join, so passwords are checked against a rule: anything of 8 characters or
-// more works, except for the two most common ones, which makes the wrong password case reachable
-function password_accepted(password) {
-        return password !== "12345678" && password.toLowerCase() !== "password";
-}
-
-function FinishConnect() {
-        var index = wifi.connecting;
-        var net = NETWORKS[index];
-
-        wifi.connecting = -1;
-        if (net.secured && !password_accepted(wifi.password)) {
-                wifi.notice = "Couldn't join " + net.ssid;
-                wifi.notice_error = true;
-                if (screen === "wifi") {
-                        ApplyNetworks();
-                        OpenPrompt(index);
-                        SetText("wifi_error", "Incorrect password. Try again.");
-                }
-        } else {
-                wifi.connected = index;
-                wifi.notice = "Connected to " + net.ssid;
-                wifi.notice_error = false;
-        }
-        wifi.password = "";
-}
-
-// The part of WifiTick() with NetworkManager: waits for the job of the backend, then takes its result
-function WifiTickReal() {
+// Called every 100 ms: waits for the job of the backend, then takes its result
+function WifiTick() {
         if (!wifi.scanning && wifi.connecting < 0 && !wifi.waiting) {
                 return;
         }
@@ -1392,12 +1329,12 @@ function WifiTickReal() {
                 if (index >= 0 && state.error) {
                         wifi.notice = "Couldn't join " + ssid;
                         wifi.notice_error = true;
-                        if (screen === "wifi" && wifi.password !== "") {
+                        if (screen === "wifi" && (wifi.password !== "" || wifi.saved_try)) {
                                 // Most likely the password: ask again
                                 for (var i = 0; i < NETWORKS.length; i++) {
                                         if (NETWORKS[i].ssid === ssid) {
                                                 OpenPrompt(i);
-                                                SetText("wifi_error", "Couldn't join. Check the password.");
+                                                SetText("wifi_error", wifi.saved_try ? "The saved password didn't work. Enter it again." : "Couldn't join. Check the password.");
                                         }
                                 }
                         }
@@ -1409,6 +1346,7 @@ function WifiTickReal() {
                         wifi.notice_error = true;
                 }
                 wifi.password = "";
+                wifi.saved_try = false;
                 ApplyWifi();
         }
 
@@ -1423,53 +1361,15 @@ function WifiTickReal() {
         }
 }
 
-// Called every 100 ms
-function WifiTick() {
-        if (UseNetworkManager()) {
-                WifiTickReal();
-                return;
-        }
-        if (wifi.scanning) {
-                wifi.scan_ticks++;
-
-                // A network turns up every 400 ms, after the first 600 ms
-                var found = Math.min(NETWORKS.length, Math.max(0, Math.floor((wifi.scan_ticks - 2) / 4)));
-                if (found > wifi.revealed) {
-                        wifi.revealed = found;
-                        if (screen === "wifi") {
-                                ApplyNetworks();
-                                LayoutNetworks();
-                        }
-                }
-                if (wifi.scan_ticks >= SCAN_TICKS) {
-                        wifi.scanning = false;
-                }
-        } else if (wifi.connecting >= 0) {
-                if (++wifi.connect_ticks >= CONNECT_TICKS) {
-                        FinishConnect();
-                }
-        } else {
-                return;
-        }
-
-        if (screen === "wifi") {
-                ApplyNetworks();
-                UpdateWifiStatus();
-                ScheduleRedraw();
-        }
-}
-
 function WifiSearchClicked() {
         var radio_was_off = !settings.wifi;
         if (radio_was_off) {
                 settings.wifi = true;
-                if (UseNetworkManager()) {
-                        NetworkSetWifi(true);
-                        wifi.waiting = true;
-                }
+                NetworkSetWifi(true);
+                wifi.waiting = true;
         }
         ShowScreen("wifi");
-        if (!(radio_was_off && UseNetworkManager())) {
+        if (!radio_was_off) {
                 StartScan(); // after the radio is on, "Scan again" does it
         }
 }
@@ -1490,7 +1390,8 @@ function NetworkClicked(caller) {
         if (wifi.connecting >= 0 || wifi.connected === index) {
                 return;
         }
-        if (NETWORKS[index].secured) {
+        // A saved network joins with its own password, the prompt only comes if that does not work
+        if (NETWORKS[index].secured && !NETWORKS[index].saved) {
                 OpenPrompt(index);
         } else {
                 StartConnect(index, "");
@@ -1760,7 +1661,7 @@ function ClockTick() {
  * The tab bar floats at the bottom and slides away when it is not in use. Drag up from the bottom
  * edge, or tap there, to bring it back. It goes again after a few seconds without a touch on it.
  */
-var BAR_SHOWN_Y = 648;
+var BAR_SHOWN_Y = 640;
 var BAR_HIDDEN_Y = 722;
 var BAR_EDGE_Y = 680;        // a press below this, off the bar, picks the bar up
 var BAR_GRAB = 24;           // how far above the finger the top of the bar is

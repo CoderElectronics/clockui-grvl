@@ -118,8 +118,8 @@ without the file nothing is run:
   AirPlay is on), and then the command is run. Without a command the button just ends the program.
 - `networkmanager.enabled` is a switch for the Wi-Fi backend in `src/network.cpp`, which drives `nmcli`. Leave it `false`
   (the default) on macOS: the Wi-Fi calls then do nothing and `NetworkAvailable()` is false. JavaScript gets
-  `NetworkRefresh`, `NetworkConnect`, `NetworkSetWifi` and `NetworkState`, see `src/network.h`. The Wi-Fi page is still the
-  simulated one until `callbacks.js` uses them.
+  `NetworkRefresh`, `NetworkConnect`, `NetworkSetWifi` and `NetworkState`, see `src/network.h`, which the Wi-Fi page uses.
+  When it is off the page lists no networks and says that Wi-Fi is not available.
 
 The commands are run by `sh -c` on a thread of their own, so a slow one does not hold up the UI, and a failure is
 logged to stderr.

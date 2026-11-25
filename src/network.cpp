@@ -9,6 +9,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -140,6 +141,37 @@ std::string ip_address()
 	return "";
 }
 
+/* The saved Wi-Fi profiles of NetworkManager, as (uuid, ssid). The name of a profile can differ from its SSID. */
+std::vector<std::pair<std::string, std::string>> saved_profiles()
+{
+	std::vector<std::pair<std::string, std::string>> profiles;
+	std::string out;
+
+	if (!run({ "nmcli", "-t", "-f", "UUID,TYPE", "connection", "show" }, out)) {
+		return profiles;
+	}
+	for (const auto &row : table(out)) {
+		std::string ssid;
+
+		if (row.size() < 2 || row[1] != "802-11-wireless") {
+			continue;
+		}
+		if (run({ "nmcli", "-g", "802-11-wireless.ssid", "connection", "show", "uuid", row[0] }, ssid)) {
+			/* -g may or may not escape ':' and '\', so a name with them is read the escaped way */
+			const std::string line = last_line(ssid);
+			const auto fields = split_fields(line);
+
+			profiles.emplace_back(row[0], fields.size() == 1 ? fields[0] : line);
+		}
+	}
+	return profiles;
+}
+
+bool has_profile(const std::vector<std::pair<std::string, std::string>> &profiles, const std::string &ssid)
+{
+	return std::any_of(profiles.begin(), profiles.end(), [&](const auto &p) { return p.second == ssid; });
+}
+
 /* Reads the networks and the connection. Returns "" or what went wrong. */
 std::string refresh(bool rescan)
 {
@@ -151,6 +183,7 @@ std::string refresh(bool rescan)
 		return last_line(out).empty() ? "Could not run nmcli" : last_line(out);
 	}
 
+	const auto profiles = saved_profiles();
 	json list = json::array();
 	json current;
 
@@ -164,7 +197,8 @@ std::string refresh(bool rescan)
 			     { "secured", !row[3].empty() && row[3] != "--" },
 			     { "signal", signal },
 			     { "level", level_of(signal) },
-			     { "connected", in_use } };
+			     { "connected", in_use },
+			     { "saved", row[3].empty() || row[3] == "--" ? false : has_profile(profiles, row[1]) } };
 
 		/* The same name is listed once per access point, the strongest or the one in use wins */
 		auto same = std::find_if(list.begin(), list.end(), [&](const json &n) { return n["ssid"] == row[1]; });
@@ -188,6 +222,22 @@ std::string refresh(bool rescan)
 	networks = list;
 	connected = current;
 	return "";
+}
+
+/*
+ * Deletes the saved profiles of a network. `nmcli device wifi connect` reuses a profile of the same name, and one
+ * that is left from an earlier try keeps its old (or wrong) security settings, so the join fails whatever the
+ * password is. Called only when the user typed a password, which replaces what was saved.
+ */
+void forget(const std::string &ssid)
+{
+	std::string out;
+
+	for (const auto &profile : saved_profiles()) {
+		if (profile.second == ssid) {
+			run({ "nmcli", "connection", "delete", "uuid", profile.first }, out);
+		}
+	}
 }
 
 void start(std::function<std::string()> work)
@@ -235,14 +285,26 @@ duk_ret_t js_connect(duk_context *ctx)
 	const std::string password = duk_is_undefined(ctx, 1) ? "" : duk_to_string(ctx, 1);
 
 	start([ssid, password] {
-		std::vector<std::string> args = { "nmcli", "device", "wifi", "connect", ssid };
 		std::string out;
+		bool ok;
 
-		if (!password.empty()) {
-			args.push_back("password");
-			args.push_back(password);
+		if (password.empty()) {
+			/* A saved profile has its own password: use it. Nothing is deleted when it does not work. */
+			std::string uuid;
+
+			for (const auto &profile : saved_profiles()) {
+				if (profile.second == ssid) {
+					uuid = profile.first;
+				}
+			}
+			ok = uuid.empty() ? run({ "nmcli", "device", "wifi", "connect", ssid }, out)
+					  : run({ "nmcli", "connection", "up", "uuid", uuid }, out);
+		} else {
+			/* A typed password replaces what was saved */
+			forget(ssid);
+			ok = run({ "nmcli", "device", "wifi", "connect", ssid, "password", password }, out);
 		}
-		if (!run(args, out)) {
+		if (!ok) {
 			const std::string reason = last_line(out);
 			return reason.empty() ? std::string("Could not connect") : reason;
 		}
