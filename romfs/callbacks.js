@@ -22,12 +22,12 @@ var MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP
 var settings = {
         wifi: true,
         brightness: 70,
-        auto_brightness: false,
         hour24: true,
         night: true,
         volume: 40,
         alarm_volume: 60,
         button_sounds: true,
+        click_volume: 40,
         auto_update: true,
         zone: 8          // index in ZONES, UTC
 };
@@ -38,7 +38,8 @@ var TONES = [
         { name: "Chime", file: "tone_chime" },
         { name: "Sunrise", file: "tone_sunrise" },
         { name: "Pulse", file: "tone_pulse" },
-        { name: "Marimba", file: "tone_marimba" }
+        { name: "Marimba", file: "tone_marimba" },
+        { name: "Birdsong", file: "tone_birdsong" }
 ];
 
 // days: Monday to Sunday. An alarm with no days rings once, at the next occurrence of its time.
@@ -87,7 +88,7 @@ var SCROLL_VIEWS = {
 };
 // The bar floats over the bottom of the screen, so the scrolling bodies end with room to scroll the last row clear of it
 var BAR_CLEARANCE = 80;
-var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 2633 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
+var scroll_content = { alarms: 744 + BAR_CLEARANCE, settings: 2631 + BAR_CLEARANCE, wifi: 120 + BAR_CLEARANCE, timezone: 1582 + BAR_CLEARANCE };
 var thumb_state = "";
 
 function pad2(n) {
@@ -235,7 +236,7 @@ function ShowScreen(name) {
 // The soft tick of a tap, unless it is switched off in the settings
 function Click() {
         if (settings.button_sounds) {
-                PlaySound("click", settings.volume);
+                PlaySound("click", settings.click_volume);
         }
 }
 
@@ -370,10 +371,10 @@ var DANGER = 0xFFFF5A59;
 
 // The arrows of the time. x, y, w and h are where they are on the screen, see alarm_edit.xml. Holding one repeats it.
 var STEP_BUTTONS = {
-        ae_hour_up: { x: 180, y: 156, w: 100, h: 44, field: "h", dir: 1 },
-        ae_hour_down: { x: 180, y: 256, w: 100, h: 44, field: "h", dir: -1 },
-        ae_min_up: { x: 440, y: 156, w: 100, h: 44, field: "m", dir: 1 },
-        ae_min_down: { x: 440, y: 256, w: 100, h: 44, field: "m", dir: -1 }
+        ae_hour_up: { x: 160, y: 162, w: 140, h: 52, field: "h", dir: 1 },
+        ae_hour_down: { x: 160, y: 298, w: 140, h: 52, field: "h", dir: -1 },
+        ae_min_up: { x: 420, y: 162, w: 140, h: 52, field: "m", dir: 1 },
+        ae_min_down: { x: 420, y: 298, w: 140, h: 52, field: "m", dir: -1 }
 };
 var HOLD_TICKS = 5;
 
@@ -903,8 +904,93 @@ function PlaylistClicked(caller) {
 
 /* ------------------------------------------------------------------ settings */
 
-var SETTINGS_SLIDERS = ["brightness", "volume", "alarm_volume"];
-var SETTINGS_SWITCHES = ["wifi", "auto_brightness", "hour24", "night", "button_sounds", "auto_update"];
+var SETTINGS_SLIDERS = ["brightness", "volume", "alarm_volume", "click_volume"];
+var SETTINGS_SWITCHES = ["wifi", "hour24", "night", "button_sounds", "auto_update"];
+
+/*
+ * Night mode: from NIGHT_START to NIGHT_END (local hours) the display is at NIGHT_BRIGHTNESS, or at the day
+ * brightness when that is lower. settings.brightness is the day brightness: it is the one that is saved, and the
+ * display goes back to it in the morning. Moving the slider at night only changes the brightness of that night.
+ */
+var NIGHT_START = 22;
+var NIGHT_END = 6;
+var NIGHT_BRIGHTNESS = 30;
+var night_brightness = -1; // set with the slider at night, -1 for none
+var applied_brightness = -1;
+
+function IsNight() {
+        return settings.night && (clk_hour >= NIGHT_START || clk_hour < NIGHT_END);
+}
+
+// The brightness the display should have now
+function CurrentBrightness() {
+        if (!IsNight()) {
+                return settings.brightness;
+        }
+        return night_brightness >= 0 ? night_brightness : Math.min(settings.brightness, NIGHT_BRIGHTNESS);
+}
+
+// Runs the brightness command when the brightness the display should have changes
+function ApplyBrightness() {
+        if (!IsNight()) {
+                night_brightness = -1; // the next night starts from NIGHT_BRIGHTNESS again
+        }
+        var level = CurrentBrightness();
+
+        if (level !== applied_brightness) {
+                applied_brightness = level;
+                SetBrightness(level);
+                if (screen === "settings") {
+                        SetSliderValue("brightness", level);
+                        SetText("brightness_value", level + "%");
+                }
+        }
+}
+
+/*
+ * The button sound volume row is only there while button sounds are on. Without it the sound card is
+ * SOUND_ROW shorter, and the cards below it move up.
+ */
+var SOUND_CARD_HEIGHT = 458;
+var SOUND_ROW = 110;
+var SETTINGS_BELOW_SOUND = [
+        { id: "card_update", y: 1644 },
+        { id: "card_about", y: 2064 },
+        { id: "card_power", y: 2447 },
+        { id: "settings_credit", y: 2575 },
+        { id: "settings_spacer", y: 2709 }
+];
+var SETTINGS_CONTENT = 2631; // the height of the page with the row
+
+function LayoutSettings() {
+        var shown = settings.button_sounds;
+        var shift = shown ? 0 : SOUND_ROW;
+
+        // A separator is drawn even when it is not visible, so it is hidden by its width
+        var sep = GetElementById("click_volume_sep");
+        if (sep) {
+                sep.width = shown ? 624 : 0;
+        }
+        SetVisible("click_volume_label", shown);
+        SetVisible("click_volume_value", shown);
+        SetVisible("click_volume", shown);
+
+        var card = GetElementById("card_sound");
+        if (card) {
+                card.height = SOUND_CARD_HEIGHT - shift;
+        }
+        for (var i = 0; i < SETTINGS_BELOW_SOUND.length; i++) {
+                var element = GetElementById(SETTINGS_BELOW_SOUND[i].id);
+                if (element) {
+                        element.y = SETTINGS_BELOW_SOUND[i].y - shift;
+                }
+        }
+        var panel = GetElementById("settings_scroll");
+        if (panel) {
+                panel.Refresh();
+        }
+        scroll_content.settings = SETTINGS_CONTENT - shift + BAR_CLEARANCE;
+}
 
 var SHUTDOWN_CONFIRM_TICKS = 40; // 4 s
 var shutdown_confirm_until = -1;
@@ -950,8 +1036,9 @@ function ApplySettings() {
         ApplyShutdownButton();
         for (var i = 0; i < SETTINGS_SLIDERS.length; i++) {
                 var key = SETTINGS_SLIDERS[i];
-                SetSliderValue(key, settings[key]);
-                SetText(key + "_value", settings[key] + "%");
+                var value = key === "brightness" ? CurrentBrightness() : settings[key];
+                SetSliderValue(key, value);
+                SetText(key + "_value", value + "%");
         }
         for (var s = 0; s < SETTINGS_SWITCHES.length; s++) {
                 var toggle = GetElementById("sw_" + SETTINGS_SWITCHES[s]);
@@ -959,6 +1046,7 @@ function ApplySettings() {
                         toggle.switchState = settings[SETTINGS_SWITCHES[s]];
                 }
         }
+        LayoutSettings();
         ApplyWifi();
         ApplyUpdate();
         ApplyTimeZone();
@@ -1011,6 +1099,11 @@ function SwitchToggled(caller) {
                         ApplyWifi();
                 } else if (name === "sw_hour24") {
                         UpdateLocalTime();
+                } else if (name === "sw_night") {
+                        ApplyBrightness();
+                } else if (name === "sw_button_sounds") {
+                        LayoutSettings();
+                        ScheduleRedraw();
                 }
         }
 }
@@ -1027,13 +1120,20 @@ function SliderChanged(caller) {
         }
         var key = caller.name === "music_volume" ? "volume" : caller.name;
 
+        // At night the slider sets the brightness of the night, and the day brightness stays as it was
+        if (key === "brightness" && IsNight()) {
+                night_brightness = Math.round(caller.value);
+                ApplyBrightness();
+                SetText("brightness_value", night_brightness + "%");
+                return;
+        }
         if (settings[key] !== Math.round(caller.value)) {
                 MarkConfigDirty();
-                if (key === "brightness") {
-                        SetBrightness(Math.round(caller.value));
-                }
         }
         settings[key] = Math.round(caller.value);
+        if (key === "brightness") {
+                ApplyBrightness();
+        }
         if (key === "volume" && music.file) {
                 SetSoundVolume(music.file, settings.volume);
         }
@@ -1464,8 +1564,8 @@ function KeyboardDone() {
  */
 var CONFIG_VERSION = 1;
 var CONFIG_SAVE_TICKS = 10;
-var CONFIG_PERCENT = ["brightness", "volume", "alarm_volume"];
-var CONFIG_FLAGS = ["auto_brightness", "hour24", "night", "button_sounds", "auto_update"];
+var CONFIG_PERCENT = ["brightness", "volume", "alarm_volume", "click_volume"];
+var CONFIG_FLAGS = ["hour24", "night", "button_sounds", "auto_update"];
 var config_dirty_at = -1;
 
 function MarkConfigDirty() {
@@ -1612,6 +1712,7 @@ function RingAlarms() {
 }
 
 function SecondTick() {
+        ApplyBrightness(); // night mode starts and ends on the hour
         RingAlarms();
         RingTick();
         MusicSecond();
@@ -1635,7 +1736,7 @@ function ClockTick() {
         if (!started) {
                 started = true;
                 LoadConfigFile();
-                SetBrightness(settings.brightness); // the display is as bright as it was left
+                ApplyBrightness(); // the display is as bright as it was left, or dimmed for the night
                 SetUtcOffset(ZONES[settings.zone].offset);
                 last_alarm_minute = minute_stamp(); // an alarm of the minute the clock starts in has been missed
                 ShowScreen("digital");

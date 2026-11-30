@@ -192,7 +192,7 @@ def icon_chev_down(m):
 
 def make_chevrons():
     for name, fn in ("up", icon_chev_up), ("down", icon_chev_down):
-        m = Mask(32)
+        m = Mask(40)
         fn(m)
         save(m.render((200, 200, 205)), f"ic_chev_{name}.png")
 

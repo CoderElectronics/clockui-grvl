@@ -64,6 +64,19 @@ def marimba(freq, seconds=0.5, level=0.55):
     return mix((0.0, tone(freq, seconds, 0.16, level)), (0.0, tone(freq * 4, seconds, 0.03, level * 0.35)))
 
 
+def chirp(start, end, seconds, level=0.5):
+    """A bird call: a sine that slides from one pitch to another, rising and falling in loudness"""
+    count = int(RATE * seconds)
+    out = []
+    phase = 0.0
+    for i in range(count):
+        t = i / count
+        freq = start + (end - start) * t
+        phase += 2 * math.pi * freq / RATE
+        out.append(math.sin(phase) * math.sin(math.pi * t) * level)
+    return out
+
+
 def scale(samples, factor):
     return [s * factor for s in samples]
 
@@ -106,3 +119,15 @@ up = [marimba(f) for f in (C5, E5, G5)]
 runs = mix(*[(i * 0.2, scale(n, 0.9)) for i, n in enumerate(fall)]) + silence(0.5)
 runs += mix(*[(i * 0.2, scale(n, 0.9)) for i, n in enumerate(up)]) + silence(0.9)
 save("tone_marimba", runs + runs)
+
+# Birdsong: groups of quick chirps, a call and an answer at a lower pitch, that get louder like Sunrise
+song = []
+for level in (0.35, 0.55, 0.75):
+    call = []
+    for start, end in ((2600, 3400), (2600, 3400), (3600, 2800)):
+        call += chirp(start, end, 0.09, level) + silence(0.05)
+    answer = []
+    for start, end in ((2200, 2900), (3000, 2300)):
+        answer += chirp(start, end, 0.12, level * 0.8) + silence(0.07)
+    song += call + silence(0.25) + answer + silence(0.7)
+save("tone_birdsong", song)

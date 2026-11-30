@@ -31,4 +31,5 @@ package target:
     cp build-{{target}}/clockui {{build_dir}}/clockui-grvl-{{target}}/clockui
     cp -r romfs {{build_dir}}/clockui-grvl-{{target}}/romfs
     cp platform.example.json {{build_dir}}/clockui-grvl-{{target}}/platform.json
+    cp clockui-grvl.example.service {{build_dir}}/clockui-grvl-{{target}}/clockui-grvl.service
     cd {{build_dir}} && rm -f clockui-grvl-{{target}}.zip && zip -qr clockui-grvl-{{target}}.zip clockui-grvl-{{target}} && rm -r clockui-grvl-{{target}}

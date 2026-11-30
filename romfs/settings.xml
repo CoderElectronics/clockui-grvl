@@ -22,7 +22,7 @@
                 <separator x="20" y="369" width="624" foregroundColor="#FF222226" />
                 <button id="wifi_search_button" x="20" y="382" width="624" height="62" text="Search for networks" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="31" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="WifiSearchClicked" />
             </division>
-            <division id="card_display" x="28" y="490" width="664" height="426" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_display" x="28" y="490" width="664" height="342" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <image id="card_display_icon" contentId="ic_sun" x="20" y="15" />
                 <label id="card_display_title" x="72" y="18" width="400" height="34" text="Display" font="inter-medium-26" textColor="#FFF2F2F3" alignment="Left" />
                 <separator x="20" y="65" width="624" foregroundColor="#FF222226" />
@@ -30,19 +30,15 @@
                 <label id="brightness_value" x="544" y="81" width="100" height="31" text="0%" font="inter-regular-24" textColor="#FF8E8E93" alignment="Right" />
                 <roundSlider id="brightness" x="24" y="125" width="616" height="24" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
                 <separator x="20" y="166" width="624" foregroundColor="#FF222226" />
-                <label id="auto_brightness_title" x="20" y="182" width="440" height="31" text="Auto-brightness" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
-                <label id="auto_brightness_desc" x="20" y="216" width="460" height="23" text="Adjust to the light in the room" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
-                <switchButton id="sw_auto_brightness" x="568" y="185" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="false" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
-                <separator x="20" y="250" width="624" foregroundColor="#FF222226" />
-                <label id="hour24_title" x="20" y="265" width="440" height="31" text="24-hour clock" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
-                <label id="hour24_desc" x="20" y="299" width="460" height="23" text="Show 13:00 instead of 1:00 PM" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
-                <switchButton id="sw_hour24" x="568" y="268" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
-                <separator x="20" y="333" width="624" foregroundColor="#FF222226" />
-                <label id="night_title" x="20" y="348" width="440" height="31" text="Night mode" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
-                <label id="night_desc" x="20" y="382" width="460" height="23" text="Dim the display from 22:00 to 06:00" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
-                <switchButton id="sw_night" x="568" y="351" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+                <label id="hour24_title" x="20" y="181" width="440" height="31" text="24-hour clock" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="hour24_desc" x="20" y="215" width="460" height="23" text="Show 13:00 instead of 1:00 PM" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
+                <switchButton id="sw_hour24" x="568" y="184" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+                <separator x="20" y="249" width="624" foregroundColor="#FF222226" />
+                <label id="night_title" x="20" y="264" width="440" height="31" text="Night mode" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="night_desc" x="20" y="298" width="460" height="23" text="Dim the display from 22:00 to 06:00" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
+                <switchButton id="sw_night" x="568" y="267" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
             </division>
-            <division id="card_time" x="28" y="930" width="664" height="312" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_time" x="28" y="846" width="664" height="312" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <image id="card_time_icon" contentId="ic_clock" x="20" y="15" />
                 <label id="card_time_title" x="72" y="18" width="400" height="34" text="Date &amp; time" font="inter-medium-26" textColor="#FFF2F2F3" alignment="Left" />
                 <separator x="20" y="65" width="624" foregroundColor="#FF222226" />
@@ -54,7 +50,7 @@
                 <separator x="20" y="213" width="624" foregroundColor="#FF222226" />
                 <button id="timezone_button" x="20" y="226" width="624" height="62" text="Choose time zone" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="31" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="TimezoneClicked" />
             </division>
-            <division id="card_sound" x="28" y="1256" width="664" height="432" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_sound" x="28" y="1172" width="664" height="458" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <image id="card_sound_icon" contentId="ic_volume" x="20" y="15" />
                 <label id="card_sound_title" x="72" y="18" width="400" height="34" text="Sound" font="inter-medium-26" textColor="#FFF2F2F3" alignment="Left" />
                 <separator x="20" y="65" width="624" foregroundColor="#FF222226" />
@@ -66,14 +62,15 @@
                 <label id="alarm_volume_value" x="544" y="179" width="100" height="31" text="0%" font="inter-regular-24" textColor="#FF8E8E93" alignment="Right" />
                 <roundSlider id="alarm_volume" x="24" y="224" width="616" height="24" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
                 <separator x="20" y="265" width="624" foregroundColor="#FF222226" />
-                <label id="alarm_tone_value_label" x="20" y="285" width="300" height="31" text="Alarm tone" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
-                <label id="alarm_tone_value" x="300" y="285" width="344" height="31" text="Sunrise" font="inter-regular-24" textColor="#FF8E8E93" alignment="Right" />
-                <separator x="20" y="338" width="624" foregroundColor="#FF222226" />
-                <label id="button_sounds_title" x="20" y="354" width="440" height="31" text="Button sounds" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
-                <label id="button_sounds_desc" x="20" y="387" width="460" height="23" text="Click when you touch the display" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
-                <switchButton id="sw_button_sounds" x="568" y="357" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+                <label id="button_sounds_title" x="20" y="281" width="440" height="31" text="Button sounds" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="button_sounds_desc" x="20" y="314" width="460" height="23" text="Click when you touch the display" font="inter-regular-18" textColor="#FF8E8E93" alignment="Left" />
+                <switchButton id="sw_button_sounds" x="568" y="284" width="76" height="46" backgroundColor="#FF2C2C30" activeBackgroundColor="#FFFF8F3F" foregroundColor="#FF8E8E93" activeForegroundColor="#FFFFFFFF" stateIndicatorWidth="36" stateIndicatorHeight="36" stateIndicatorArcRadius="18" borderArcRadius="23" state="true" onSwitchON="SwitchToggled" onSwitchOFF="SwitchToggled" />
+                <separator id="click_volume_sep" x="20" y="348" width="624" foregroundColor="#FF222226" />
+                <label id="click_volume_label" x="20" y="361" width="400" height="31" text="Button sound volume" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
+                <label id="click_volume_value" x="544" y="361" width="100" height="31" text="0%" font="inter-regular-24" textColor="#FF8E8E93" alignment="Right" />
+                <roundSlider id="click_volume" x="24" y="406" width="616" height="24" minValue="0" maxValue="100" barColor="#FF2C2C30" activeBarColor="#FFFF8F3F" image="slider_knob" keepBoundaries="true" onValueChange="SliderChanged" />
             </division>
-            <division id="card_update" x="28" y="1702" width="664" height="406" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_update" x="28" y="1644" width="664" height="406" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <image id="card_update_icon" contentId="ic_refresh" x="20" y="15" />
                 <label id="card_update_title" x="72" y="18" width="400" height="34" text="Software update" font="inter-medium-26" textColor="#FFF2F2F3" alignment="Left" />
                 <separator x="20" y="65" width="624" foregroundColor="#FF222226" />
@@ -90,7 +87,7 @@
                 <button id="update_button" x="20" y="309" width="624" height="62" text="Check for updates" font="inter-medium-20" textColor="#FFF2F2F3" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="31" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="UpdateClicked" />
                 <roundProgressBar id="update_button_progress" x="40" y="378" width="584" height="6" backgroundColor="#FF2C2C30" progressBarColor="#FFFF8F3F" />
             </division>
-            <division id="card_about" x="28" y="2122" width="664" height="369" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_about" x="28" y="2064" width="664" height="369" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <image id="card_about_icon" contentId="ic_gear" x="20" y="15" />
                 <label id="card_about_title" x="72" y="18" width="400" height="34" text="About" font="inter-medium-26" textColor="#FFF2F2F3" alignment="Left" />
                 <separator x="20" y="65" width="624" foregroundColor="#FF222226" />
@@ -106,10 +103,11 @@
                 <label id="about_display_value_label" x="20" y="306" width="300" height="31" text="Display" font="inter-medium-24" textColor="#FFF2F2F3" alignment="Left" />
                 <label id="about_display_value" x="300" y="306" width="344" height="31" text="720 x 720" font="inter-regular-24" textColor="#FF8E8E93" alignment="Right" />
             </division>
-            <division id="card_power" x="28" y="2505" width="664" height="104" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
+            <division id="card_power" x="28" y="2447" width="664" height="104" backgroundColor="#FF161618" borderType="box" borderArcRadius="20" borderColor="#FF26262A">
                 <button id="shutdown_button" x="20" y="21" width="624" height="62" text="Shut down" font="inter-medium-20" textColor="#FFFF5A59" activeTextColor="#FF8E8E93" alignment="Center" borderType="box" borderArcRadius="31" backgroundColor="#FF1C1C1F" borderColor="#FF26262A" activeBackgroundColor="#FF2A2A2E" onClick="ShutdownClicked" />
             </division>
-            <division id="settings_spacer" x="0" y="2711" width="1" height="2" />
+            <label id="settings_credit" x="28" y="2575" width="664" height="32" text="Designed by Ari Stehney - 2026" font="inter-regular-22" textColor="#FF8E8E93" alignment="Center" />
+            <division id="settings_spacer" x="0" y="2709" width="1" height="2" />
         </scrollPanel>
         <division id="settings_thumb" x="710" y="100" width="4" height="60" backgroundColor="#FF3A3A3E" borderType="box" borderArcRadius="2" />
         <xi:include href="chrome.xml" />

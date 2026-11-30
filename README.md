@@ -86,7 +86,7 @@ effects, and the other two are streamed.
 The four playlists of the music page play the files with their names: `relax.mp3`, `jazz.mp3`, `rain.mp3` and
 `chimes.mp3`. The progress bar and the times follow the length of the file, the skip buttons go to its start and its
 end, and the music stops at the end until play is pressed. A playlist without a file is silent, and is timed by its
-first fake track instead. `scripts/gen_sounds.py` makes the click and the five alarm tones (`tone_*.wav`).
+first fake track instead. `scripts/gen_sounds.py` makes the click and the six alarm tones (`tone_*.wav`).
 
 ## Alarms
 
@@ -97,7 +97,7 @@ until Stop or Snooze (9 minutes) is pressed, or 5 minutes pass. Music that is pl
 
 ## Config file
 
-The alarms and the settings (brightness, volume, alarm volume, the switches, time zone) are kept in a JSON file, read and
+The alarms and the settings (brightness, volume, alarm volume, button sound volume, the switches, time zone) are kept in a JSON file, read and
 written with [nlohmann/json](https://github.com/nlohmann/json) in `src/config.cpp`. The Wi-Fi switch and the networks
 are not kept. It is `config.json` in the folder of the executable (`build/config.json` for a normal build), or the file that
 `$CLOCKUI_CONFIG` names, and it is made when the first change is saved. `callbacks.js` loads it when the clock
@@ -112,7 +112,9 @@ without the file nothing is run:
 
 - `airplay.start_command` and `airplay.stop_command` are run when the AirPlay button is switched on and off.
 - `brightness.command` is run when the brightness changes, and once at start-up with the saved value. `{brightness}`
-  in it is 0 to 100, and `{brightness_255}` is 0 to 255.
+  in it is 0 to 100, and `{brightness_255}` is 0 to 255. With Night mode on, it is run with 30% from 22:00 to 06:00
+  (or the day brightness if that is lower), and with the saved day brightness again at 06:00. Moving the slider at
+  night only changes the brightness of that night.
 - `shutdown.command` is run by the Shut down button at the bottom of the settings, which asks for a second tap. The
   config is saved, AirPlay is stopped (its stop command is run as well when the program ends in any other way while
   AirPlay is on), and then the command is run. Without a command the button just ends the program.
