@@ -3,14 +3,27 @@
 Simplified alternative to ClockUI for square displays, using [GRVL](https://github.com/antmicro/grvl) and SDL2.
 It runs in a window on macOS and Linux for development, and full screen on a Linux framebuffer (KMS/DRM).
 
+<p align="center">
+  <img src=".images/digital.png" width="24%" alt="Digital clock" />
+  <img src=".images/analog.png" width="24%" alt="Analog clock" />
+  <img src=".images/alarms.png" width="24%" alt="Alarms" />
+  <img src=".images/alarm_edit.png" width="24%" alt="Alarm editor" />
+</p>
+<p align="center">
+  <img src=".images/music.png" width="24%" alt="Music" />
+  <img src=".images/airplay.png" width="24%" alt="AirPlay" />
+  <img src=".images/settings.png" width="24%" alt="Settings" />
+</p>
+
 ## Building
 
 You need CMake, Ninja, [just](https://github.com/casey/just), and SDL2 (`brew install sdl2`, or `apt install libsdl2-dev`).
 The first build downloads grvl and its dependencies, so it needs network access.
 
 ```
-just build
-just clean
+just build      # build/host/clockui
+just run
+just clean      # removes build/
 ```
 
 ## Cross-compiling for the Pi Zero
@@ -23,9 +36,9 @@ Debian bookworm with clang, CMake and Ninja, and a Raspbian bookworm sysroot in 
 ```
 just container-start
 just image
-just build-armv6      # Pi Zero, Zero W (and every 32-bit Raspberry Pi OS): build-armv6/clockui
-just build-arm64      # Pi Zero 2 W with 64-bit Raspberry Pi OS: build-arm64/clockui
-just package armv6    # build/clockui-grvl-armv6.zip, which unzips to clockui-grvl-armv6/ with the executable, romfs/ and platform.json
+just build-armv6      # Pi Zero, Zero W (and every 32-bit Raspberry Pi OS): build/armv6/clockui
+just build-arm64      # Pi Zero 2 W with 64-bit Raspberry Pi OS: build/arm64/clockui
+just package armv6    # build/clockui-grvl-armv6.zip, which unzips to clockui-grvl-armv6/
 ```
 
 - `armv6` is cross compiled by clang against the sysroot (`scripts/armv6-rpi.cmake`: ARM1176, VFPv2, hard float,
@@ -36,17 +49,22 @@ just package armv6    # build/clockui-grvl-armv6.zip, which unzips to clockui-gr
   nlohmann/json files swap and the build does not finish.
 - The packages are large because `romfs/sounds` holds about 225 MB of mp3 files.
 
-On the Pi, install SDL2 (`sudo apt install libsdl2-2.0-0`), enable `dtoverlay=vc4-kms-v3d` in `/boot/firmware/config.txt`
-(the default in Raspberry Pi OS), unzip, and run it from the console as in "Running" below. Other libraries are loaded at
-run time, such as `libasound2` for sound.
+## Running on the Pi
 
-The armv6 build was checked to be ARMv6 code (`readelf -A`) and to start and load all screens in QEMU with an ARM1176
-CPU. It has not been run on a real Pi yet, so the KMS/DRM display path is untested.
+Install SDL2 (`sudo apt install libsdl2-2.0-0`), make sure `dtoverlay=vc4-kms-v3d` is in `/boot/firmware/config.txt`
+(the default in Raspberry Pi OS), unzip the package and run it from the console:
+
+```
+SDL_VIDEODRIVER=kmsdrm ./clockui-grvl-armv6/clockui
+```
+
+To start it at boot, the package includes `clockui-grvl.service`, a systemd unit to adjust and install. Touch screens
+work on KMS/DRM, such as the Waveshare 4inch DPI LCD (C). The UI is laid out for 720x720 and is stretched to the display.
 
 ## Running
 
 ```
-build/clockui [romfs_dir]
+build/host/clockui [romfs_dir]
 ```
 
 The fonts, images, sounds and XML are read from the `romfs` folder next to the executable. In the build folder that
@@ -58,48 +76,16 @@ too). Pass a directory to use another one.
 - `Esc` quits. On a framebuffer there is no window to close.
 - The mouse cursor is hidden. Set `CLOCKUI_CURSOR=1` to show it again. `just run` does.
 
-On a Linux console without X11 or Wayland, select the KMS/DRM video driver:
-
-```
-SDL_VIDEODRIVER=kmsdrm build/clockui
-```
-
-The UI is laid out for 720x720 and is stretched to the display on KMS/DRM.
-
-Touch screens work on KMS/DRM. SDL 2.32 reports touches there as finger events without a window, so it makes no mouse
-events from them and grvl, which only reads the mouse, would see nothing. `TouchApp` in `src/main.cpp` uses the finger
-as the pointer, and goes back to the mouse once a real mouse moves or clicks. The Waveshare 4inch DPI LCD (C) works
-this way.
-
 grvl is patched when it is fetched (`scripts/patches/grvl-scroll.patch`, applied by `scripts/patches/apply_patch.cmake`). A fling of a
 scrolling list is timed by the clock and not by the frame rate. Without this a list keeps scrolling far after the
 finger is lifted on a slow device such as the Pi Zero. `flingDeceleration` and `fastestFling` in the patch set how far it
 coasts.
 
-## Sound
-
-JavaScript can play every `.wav`, `.mp3` and `.flac` in `romfs/sounds`, by file name without the extension: `PlaySound`,
-`FadeInSound`, `FadeOutSound`, `SetSoundVolume` and `StopSound`, see `src/sound.h`. The AirPlay button of the music page
-fades the music out and calls `AirPlayEnable()` or `AirPlayDisable()`, which are the hooks in `src/airplay.cpp`. A `.wav` is decoded at start, so use it for short
-effects, and the other two are streamed.
-
-The four playlists of the music page play the files with their names: `relax.mp3`, `jazz.mp3`, `rain.mp3` and
-`chimes.mp3`. The progress bar and the times follow the length of the file, the skip buttons go to its start and its
-end, and the music stops at the end until play is pressed. A playlist without a file is silent, and is timed by its
-first fake track instead. `scripts/gen_sounds.py` makes the click and the six alarm tones (`tone_*.wav`).
-
-## Alarms
-
-A card of the alarms page opens in the editor, as does `+ New alarm`: name, time (hold an arrow to repeat it), days,
-tone (a tap plays it) and, for an existing alarm, delete, which asks for a second tap. An alarm rings in the minute it
-is set to, on its days, or once if it has none. The `alarm_ring` screen shows while it rings, and the tone plays again
-until Stop or Snooze (9 minutes) is pressed, or 5 minutes pass. Music that is playing fades out.
-
 ## Config file
 
 The alarms and the settings (brightness, volume, alarm volume, button sound volume, the switches, time zone) are kept in a JSON file, read and
 written with [nlohmann/json](https://github.com/nlohmann/json) in `src/config.cpp`. The Wi-Fi switch and the networks
-are not kept. It is `config.json` in the folder of the executable (`build/config.json` for a normal build), or the file that
+are not kept. It is `config.json` in the folder of the executable (`build/host/config.json` for a normal build), or the file that
 `$CLOCKUI_CONFIG` names, and it is made when the first change is saved. `callbacks.js` loads it when the clock
 starts, checks every value (one that is wrong keeps its default, and a file that is not JSON is ignored), and saves a
 second after the last change and when the program ends. Delete the file to go back to the defaults.
