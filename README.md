@@ -13,6 +13,7 @@ It runs in a window on macOS and Linux for development, and full screen on a Lin
   <img src=".images/music.png" width="24%" alt="Music" />
   <img src=".images/airplay.png" width="24%" alt="AirPlay" />
   <img src=".images/settings.png" width="24%" alt="Settings" />
+  <img src=".images/snoopy.gif" width="24%" alt="Snoopy clock" />
 </p>
 
 ## Building
@@ -129,3 +130,9 @@ logged to stderr.
 
 The source code for this project is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0),
 and the fonts are licensed under [SIL Open Font License 1.1](https://openfontlicense.org).
+
+## Disclaimer
+
+Snoopy, Peanuts and all related characters, artwork and animations are the property of Apple and their respective
+rights holders. The Snoopy images and animations in this repository were taken from a public archive of KidCue
+animations. This project is not affiliated with or endorsed by Apple.
