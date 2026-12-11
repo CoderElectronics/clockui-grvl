@@ -15,7 +15,7 @@ var CHIP_OFF_BG = 0xFF1C1C1F;
 var CHIP_ON_BG = 0xFFF2F2F3;
 var CHIP_ON_TEXT = 0xFF111113;
 
-var TABS = ["digital", "analog", "alarms", "music", "settings"];
+var TABS = ["digital", "analog", "snoopy", "alarms", "music", "settings"];
 var DAYS_SHORT = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 var MONTHS_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
@@ -73,7 +73,7 @@ var snooze = null;
 var last_alarm_minute = -1;
 var upd = { state: "idle", ticks: 0, version: "1.4.2", available: "1.5.0" };
 
-// "digital", "analog", "alarms", "alarm_edit", "alarm_ring", "music", "settings", "wifi" or "timezone"
+// "digital", "analog", "snoopy", "alarms", "alarm_edit", "alarm_ring", "music", "settings", "wifi" or "timezone"
 var screen = "digital";
 var started = false;
 var tick = 0;
@@ -206,6 +206,8 @@ function ShowScreen(name) {
                 UpdateDigital();
         } else if (name === "analog") {
                 UpdateAnalog();
+        } else if (name === "snoopy") {
+                UpdateSnoopy();
         } else if (name === "alarms") {
                 LayoutAlarms();
                 ApplyAlarms();
@@ -287,6 +289,38 @@ function UpdateColon() {
         if (on !== colon_shown) {
                 colon_shown = on;
                 SetVisible("colon", on);
+        }
+}
+
+// The Snoopy face has its own images of the digits (white, in the hand of the Peanuts font) and the same slots as the digital one
+function UpdateSnoopy() {
+        var hour = clk_hour;
+        if (!settings.hour24) {
+                hour = hour % 12 === 0 ? 12 : hour % 12;
+        }
+
+        SetDigit("sh1", Math.floor(hour / 10));
+        SetDigit("sh2", hour % 10);
+        SetDigit("sm1", Math.floor(clk_min / 10));
+        SetDigit("sm2", clk_min % 10);
+        SetVisible("snoopy_am", !settings.hour24 && clk_hour < 12);
+        SetVisible("snoopy_pm", !settings.hour24 && clk_hour >= 12);
+}
+
+// A tap on the clock of the Snoopy face plays a clip. The area is the clock and its AM/PM, and stops above the
+// edge at the bottom where a press picks up the tab bar. A press that begins on the bar itself is not a tap.
+var SNOOPY_TAP = { x: 160, y: 430, bottom: 680 };
+var snoopy_was_down = false;
+
+function SnoopyTap() {
+        var down = mouse_down !== 0;
+        var pressed = down && !snoopy_was_down;
+
+        snoopy_was_down = down;
+        if (pressed && screen === "snoopy" && mouse_x >= SNOOPY_TAP.x && mouse_y >= SNOOPY_TAP.y &&
+            mouse_y < SNOOPY_TAP.bottom && !(nav.y < BAR_HIDDEN_Y && mouse_y >= nav.y)) {
+                SnoopyPlay();
+                ScheduleRedraw();
         }
 }
 
@@ -1721,6 +1755,8 @@ function SecondTick() {
                 UpdateDigital();
         } else if (screen === "analog") {
                 UpdateAnalog();
+        } else if (screen === "snoopy") {
+                UpdateSnoopy();
         } else if (screen === "alarms") {
                 UpdateAlarmBanner();
         } else if (screen === "settings") {
@@ -1831,6 +1867,7 @@ function BarTick() {
 // Scrolls the scrolling body, and keeps the scroll bar thumb in line with it
 function FrameTick() {
         BarTick();
+        SnoopyTap();
 
         var view = SCROLL_VIEWS[screen];
         if (!view) {

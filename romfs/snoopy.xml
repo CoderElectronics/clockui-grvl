@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doc xmlns:xi="http://www.w3.org/2001/XInclude">
+    <!-- The Snoopy face, from the bottom up: the background picture (it fades to another every hour), the white clock, the Snoopy clips, and the tab bar.
+         Nothing here moves by itself, only the clip does, see src/snoopy_sprite.cpp. The digits are the images made by
+         scripts/gen_snoopy.py, one per digit and slot as on the digital face, in the lower right corner. -->
+    <customView id="snoopy" backgroundColor="#FF2E3F8F">
+        <snoopyBackground id="snoopy_bg" x="0" y="0" width="720" height="720" />
+        <xi:include href="snoopy_clock.xml" />
+        <snoopySprite id="snoopy_clip" x="0" y="0" width="720" height="720" />
+        <xi:include href="chrome.xml" />
+    </customView>
+</doc>

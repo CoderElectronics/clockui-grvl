@@ -4,6 +4,7 @@
     <xi:include href="keyboard.xml" />
     <xi:include href="digital.xml" />
     <xi:include href="analog.xml" />
+    <xi:include href="snoopy.xml" />
     <xi:include href="alarms.xml" />
     <xi:include href="alarm_edit.xml" />
     <xi:include href="alarm_ring.xml" />

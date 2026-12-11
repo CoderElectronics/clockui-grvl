@@ -22,6 +22,8 @@
 #include "network.h"
 #include "platform.h"
 #include "round_widgets.h"
+#include "snoopy_background.h"
+#include "snoopy_sprite.h"
 #include "sound.h"
 #include "wall_clock.h"
 
@@ -29,6 +31,8 @@ namespace fs = std::filesystem;
 
 static constexpr int WINDOW_SIZE = 720;
 static constexpr Uint32 FRAME_MS = 16;
+// The pace while a Snoopy clip plays or its background fades, 24 frames a second for the 12 of the clip
+static constexpr Uint32 CLIP_FRAME_MS = 41;
 // How often callbacks.js gets to update the clock, the music player and so on
 static constexpr Uint32 CLOCK_TICK_MS = 100;
 
@@ -177,6 +181,13 @@ static duk_ret_t js_set_utc_offset(duk_context *ctx)
 	return 0;
 }
 
+// SnoopyPlay() for JavaScript, plays a Snoopy clip
+static duk_ret_t js_snoopy_play(duk_context *)
+{
+	snoopy_sprite_play();
+	return 0;
+}
+
 static void set_label(const char *id, const std::string &text)
 {
 	auto *screen = grvl::Manager::GetInstance().GetScreen("settings");
@@ -239,7 +250,12 @@ int main(int argc, char **argv)
 	grvl::register_widget<AnalogHands>();
 	grvl::register_widget<RoundProgressBar>();
 	grvl::register_widget<RoundSlider>();
+	grvl::register_widget<SnoopySprite>();
+	grvl::register_widget<SnoopyBackground>();
+	snoopy_sprite_init(romfs / "snoopy");
+	snoopy_background_init(romfs / "snoopy" / "backgrounds");
 	grvl::JSEngine::AddGlobalFunction("SetUtcOffset", js_set_utc_offset, 1);
+	grvl::JSEngine::AddGlobalFunction("SnoopyPlay", js_snoopy_play, 0);
 	sound_init(romfs / "sounds");
 	airplay_init();
 	config_init(config_default_path());
@@ -282,10 +298,14 @@ int main(int argc, char **argv)
 		app.Swap();
 		app.Poll();
 
-		// Keep a steady pace. When a frame takes longer, the next one starts right away
+		// Keep a steady pace. When a frame takes longer, the next one starts right away. A Snoopy clip has
+		// 12 frames a second, so while one plays the loop does not need to draw 60 times a second.
+		snoopy_sprite_poll();
+		snoopy_background_poll();
+		const Uint32 frame_ms = (snoopy_sprite_playing() || snoopy_background_fading()) ? CLIP_FRAME_MS : FRAME_MS;
 		const Uint32 spent = SDL_GetTicks() - frame_start;
-		if (spent < FRAME_MS) {
-			SDL_Delay(FRAME_MS - spent);
+		if (spent < frame_ms) {
+			SDL_Delay(frame_ms - spent);
 		}
 	}
 

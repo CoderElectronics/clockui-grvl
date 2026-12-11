@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made by scripts/gen_snoopy.py, do not edit. -->
+<doc>
+    <image id="sh1_d0" contentId="snoopy_digit_0" x="172" y="520" visible="false" />
+    <image id="sh1_d1" contentId="snoopy_digit_1" x="194" y="520" visible="false" />
+    <image id="sh1_d2" contentId="snoopy_digit_2" x="169" y="520" visible="false" />
+    <image id="sh2_d0" contentId="snoopy_digit_0" x="294" y="520" visible="false" />
+    <image id="sh2_d1" contentId="snoopy_digit_1" x="316" y="520" visible="false" />
+    <image id="sh2_d2" contentId="snoopy_digit_2" x="291" y="520" visible="false" />
+    <image id="sh2_d3" contentId="snoopy_digit_3" x="292" y="520" visible="false" />
+    <image id="sh2_d4" contentId="snoopy_digit_4" x="293" y="520" visible="false" />
+    <image id="sh2_d5" contentId="snoopy_digit_5" x="290" y="520" visible="false" />
+    <image id="sh2_d6" contentId="snoopy_digit_6" x="293" y="520" visible="false" />
+    <image id="sh2_d7" contentId="snoopy_digit_7" x="292" y="520" visible="false" />
+    <image id="sh2_d8" contentId="snoopy_digit_8" x="295" y="520" visible="false" />
+    <image id="sh2_d9" contentId="snoopy_digit_9" x="293" y="520" visible="false" />
+    <image id="sm1_d0" contentId="snoopy_digit_0" x="464" y="520" visible="false" />
+    <image id="sm1_d1" contentId="snoopy_digit_1" x="486" y="520" visible="false" />
+    <image id="sm1_d2" contentId="snoopy_digit_2" x="461" y="520" visible="false" />
+    <image id="sm1_d3" contentId="snoopy_digit_3" x="462" y="520" visible="false" />
+    <image id="sm1_d4" contentId="snoopy_digit_4" x="463" y="520" visible="false" />
+    <image id="sm1_d5" contentId="snoopy_digit_5" x="460" y="520" visible="false" />
+    <image id="sm2_d0" contentId="snoopy_digit_0" x="590" y="520" visible="false" />
+    <image id="sm2_d1" contentId="snoopy_digit_1" x="634" y="520" visible="false" />
+    <image id="sm2_d2" contentId="snoopy_digit_2" x="584" y="520" visible="false" />
+    <image id="sm2_d3" contentId="snoopy_digit_3" x="586" y="520" visible="false" />
+    <image id="sm2_d4" contentId="snoopy_digit_4" x="589" y="520" visible="false" />
+    <image id="sm2_d5" contentId="snoopy_digit_5" x="582" y="520" visible="false" />
+    <image id="sm2_d6" contentId="snoopy_digit_6" x="588" y="520" visible="false" />
+    <image id="sm2_d7" contentId="snoopy_digit_7" x="587" y="520" visible="false" />
+    <image id="sm2_d8" contentId="snoopy_digit_8" x="592" y="520" visible="false" />
+    <image id="sm2_d9" contentId="snoopy_digit_9" x="589" y="520" visible="false" />
+    <image id="snoopy_colon" contentId="snoopy_colon" x="412" y="520" />
+    <image id="snoopy_am" contentId="snoopy_am" x="599" y="447" visible="false" />
+    <image id="snoopy_pm" contentId="snoopy_pm" x="599" y="447" visible="false" />
+</doc>

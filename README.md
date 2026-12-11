@@ -81,6 +81,19 @@ scrolling list is timed by the clock and not by the frame rate. Without this a l
 finger is lifted on a slow device such as the Pi Zero. `flingDeceleration` and `fastestFling` in the patch set how far it
 coasts.
 
+## Snoopy face
+
+The Snoopy tab shows a background pattern, a white clock in the lower right corner and a Snoopy clip on top of them.
+It is made to cost little: only the picture and the clip frame on the screen are in memory, and the screen idles
+between clips.
+
+- The background is one of 13 colourways, picked at random every time the tab is opened. It crossfades to another about every hour.
+- A clip plays when the tab opens, about every 5 minutes after that, and when the clock is tapped.
+- `CLOCKUI_SNOOPY_TIME_SCALE=60` makes the waits 60 times shorter, to try it out.
+- `scripts/gen_snoopy.py` makes the images, the clock layout (`romfs/snoopy_clock.xml`) and the clips (`romfs/snoopy/`) from the
+  ShutterBuddy assets. It needs ffmpeg and `pip install pillow numpy lz4`. The font, `scripts/fonts/peanuts.ttf`, has no
+  digits, so the digits are drawn to go with it.
+
 ## Config file
 
 The alarms and the settings (brightness, volume, alarm volume, button sound volume, the switches, time zone) are kept in a JSON file, read and

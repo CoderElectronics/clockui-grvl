@@ -65,6 +65,8 @@ add_executable(clockui
   src/platform.cpp
   src/analog_hands.cpp
   src/round_widgets.cpp
+  src/snoopy_background.cpp
+  src/snoopy_sprite.cpp
   src/sound.cpp)
 target_link_libraries(clockui PRIVATE grvl miniaudio nlohmann_json::nlohmann_json)
 
